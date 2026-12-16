@@ -2,858 +2,1919 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لخّصلي | Lakhassly - ملخص المحاضرات الذكي</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5c3a21" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="لخّصلي" id="appleTitleMeta" />
+  <title>لخّصلي — Lakhassly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg-main: #f4f1ea;
-      --bg-card: #ffffff;
-      --bg-soft: #faf8f4;
-      --purple: #6b4ce6;
-      --purple-dark: #4f33b8;
-      --purple-light: #ede8ff;
-      --yellow: #f5b700;
-      --yellow-soft: #fff8df;
-      --text-main: #1e1a2d;
-      --text-muted: #6c6680;
-      --border: #e4dfd5;
-      --shadow: 0 14px 35px rgba(30, 26, 45, 0.07);
-      --radius-lg: 24px;
-      --radius-md: 16px;
+      --brown-dark: #4a2e1b;
+      --brown-main: #6b4226;
+      --brown-light: #8d5b3c;
+      --baby-blue: #7dd3fc;
+      --baby-blue-deep: #0284c7;
+      --baby-blue-soft: #e0f2fe;
+      --cream-bg: #faf6ef;
+      --cream-card: #fffdf9;
+      --cream-alt: #f3eadc;
+      --border: #e3d5c1;
+      --text: #362214;
+      --text-muted: #7a5c46;
+      --header-grad: linear-gradient(135deg, #4a2e1b 0%, #6b4226 65%, #7c4d2d 100%);
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --chip-active-bg: #e0f2fe;
+      --input-bg: #fffdf9;
+      --app-font: 'Reem Kufi', 'Traditional Arabic', 'Amiri', serif;
     }
 
-    body.dark {
-      --bg-main: #12101a;
-      --bg-card: #1b1827;
-      --bg-soft: #231f33;
-      --purple: #8e72ff;
-      --purple-dark: #a68fff;
-      --purple-light: rgba(142, 114, 255, 0.14);
-      --yellow: #facc15;
-      --yellow-soft: rgba(250, 204, 21, 0.12);
-      --text-main: #f4f2f9;
-      --text-muted: #a49eb8;
-      --border: #2f2a44;
-      --shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    body.dark-mode {
+      --brown-dark: #1c120c;
+      --brown-main: #c89d7c;
+      --brown-light: #e0b896;
+      --baby-blue: #7dd3fc;
+      --baby-blue-deep: #38bdf8;
+      --baby-blue-soft: rgba(125, 211, 252, 0.16);
+      --cream-bg: #17100b;
+      --cream-card: #231811;
+      --cream-alt: #2e2017;
+      --border: #473224;
+      --text: #faf3e8;
+      --text-muted: #cbb6a4;
+      --header-grad: linear-gradient(135deg, #1b110b 0%, #331f13 65%, #4a2e1b 100%);
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.14);
+      --success-border: rgba(74, 222, 128, 0.35);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --chip-active-bg: rgba(125, 211, 252, 0.18);
+      --input-bg: #1c130d;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--app-font);
     }
 
     body {
-      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      background-color: var(--cream-bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 64px;
+      transition: background-color 0.35s ease, color 0.35s ease;
     }
 
     .ltr {
       direction: ltr;
       text-align: left;
-      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
     }
 
-    /* Top Navbar matching QuizMe */
-    .navbar {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(10px);
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #3a2314 0%, #6b4226 65%, #54331d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.6s ease;
+      animation: splashAutoFadeOut 0.55s ease 1.3s forwards;
     }
 
-    .nav-inner {
-      max-width: 1080px;
-      margin: 0 auto;
+    #splashScreen.hide {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      transform: scale(1.05);
+      pointer-events: none !important;
+      display: none !important;
+    }
+
+    @keyframes splashAutoFadeOut {
+      to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+    }
+
+    .splash-emblem {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: #faf6ef;
+      border: 4px solid #7dd3fc;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 2.7rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), 0 0 0 8px rgba(125, 211, 252, 0.2);
+      animation: splashPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .splash-title {
+      color: #bae6fd;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-top: 16px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     }
 
-    .brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--purple), #8f73ff);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      font-weight: 900;
-      box-shadow: 0 8px 20px rgba(107, 76, 230, 0.32);
+    .splash-sub {
+      color: #faf6ef;
+      font-size: 1rem;
+      opacity: 0.92;
+      margin-top: 6px;
     }
 
-    .brand-title {
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: -0.3px;
-      line-height: 1.15;
+    .splash-loader {
+      width: 145px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 22px;
     }
 
-    .brand-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
+    .splash-loader-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #7dd3fc, #e0f2fe);
+      border-radius: 999px;
+      animation: splashBar 1.15s ease-out forwards;
     }
 
-    .nav-tools {
+    @keyframes splashPop {
+      0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+      70% { transform: scale(1.07) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes splashBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    #celebrationCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    .celebration-toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px) scale(0.85);
+      background: linear-gradient(135deg, #4a2e1b 0%, #6b4226 100%);
+      color: #bae6fd;
+      border: 2px solid #7dd3fc;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      box-shadow: 0 14px 35px rgba(74, 46, 27, 0.45), 0 0 0 6px rgba(125, 211, 252, 0.22);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
       display: flex;
       align-items: center;
       gap: 10px;
+      white-space: nowrap;
     }
 
-    /* Animated Sun-to-Moon Toggle */
-    .theme-toggle {
-      width: 64px;
-      height: 34px;
-      border-radius: 999px;
-      background: var(--bg-soft);
-      border: 1.5px solid var(--border);
-      position: relative;
-      cursor: pointer;
+    .celebration-toast.show {
+      transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .header {
+      background: var(--header-grad);
+      color: #faf6ef;
+      padding: 18px 16px 32px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      border-bottom: 3.5px solid var(--baby-blue);
+      box-shadow: 0 8px 24px rgba(74, 46, 27, 0.25);
+    }
+
+    .header-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 860px;
+      margin: 0 auto 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
       display: flex;
       align-items: center;
-      padding: 3px;
-      transition: all 0.3s ease;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .toggle-thumb {
+    .tool-btn, .tool-select {
+      background: rgba(250, 246, 239, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #faf6ef;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+    }
+
+    .tool-select {
+      padding: 0 10px;
+      outline: none;
+    }
+
+    .tool-select option {
+      background: #4a2e1b;
+      color: #faf6ef;
+    }
+
+    .tool-btn:hover, .tool-select:hover {
+      background: rgba(250, 246, 239, 0.25);
+    }
+
+    .theme-switch {
+      position: relative;
+      width: 74px;
+      height: 36px;
+      background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%);
+      border-radius: 999px;
+      border: 2px solid #e0f2fe;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      transition: all 0.45s ease;
+      box-shadow: inset 0 2px 6px rgba(2, 132, 199, 0.25), 0 2px 8px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .theme-switch {
+      background: linear-gradient(135deg, #2b1a10 0%, #4a2e1b 100%);
+      border-color: #7dd3fc;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 12px rgba(125, 211, 252, 0.35);
+    }
+
+    .switch-stars {
+      position: absolute;
+      top: 7px;
+      left: 11px;
+      font-size: 11px;
+      color: #bae6fd;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.5);
+      transition: all 0.45s ease;
+      pointer-events: none;
+      letter-spacing: 2px;
+    }
+
+    body.dark-mode .switch-stars {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .switch-clouds {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 12px;
+      color: #ffffff;
+      opacity: 0.95;
+      transition: all 0.45s ease;
+      pointer-events: none;
+    }
+
+    body.dark-mode .switch-clouds {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 4px;
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: var(--yellow);
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      background: #fef08a;
+      box-shadow: 0 0 10px #fef08a, 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s ease;
     }
 
-    body.dark .toggle-thumb {
-      transform: translateX(-28px);
-      background: var(--purple);
-      color: #fff;
+    .switch-knob::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #331f13;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
     }
 
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 10px 18px;
-      font-family: inherit;
-      font-size: 14px;
+    body.dark-mode .switch-knob {
+      transform: translateX(36px) rotate(-25deg);
+      background: #e0f2fe;
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.85);
+    }
+
+    body.dark-mode .switch-knob::after {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .header-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      max-width: 860px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.95rem;
       font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s ease;
+      line-height: 1.25;
+      color: #bae6fd;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
 
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-purple {
-      background: linear-gradient(135deg, var(--purple), var(--purple-dark));
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(107, 76, 230, 0.25);
-    }
-
-    .btn-purple:hover {
+    .header-sub {
+      font-size: 0.94rem;
       opacity: 0.94;
-      transform: translateY(-1px);
+      margin-top: 4px;
+      color: #faf6ef;
     }
 
-    .btn-yellow {
-      background: var(--yellow);
-      color: #1e1a2d;
-      box-shadow: 0 6px 16px rgba(245, 183, 0, 0.25);
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .btn-soft {
-      background: var(--bg-soft);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-soft:hover {
-      border-color: var(--purple);
-    }
-
-    /* Main Workspace */
-    .main-wrap {
-      max-width: 1080px;
-      width: 100%;
-      margin: 28px auto;
-      padding: 0 18px;
-      flex: 1;
-    }
-
-    /* Navigation Tabs like QuizMe */
-    .tabs-bar {
-      display: inline-flex;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 6px;
-      border-radius: 16px;
-      gap: 6px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow);
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 9px 18px;
+    .btn-header {
+      background: rgba(250, 246, 239, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #faf6ef;
+      padding: 8px 14px;
       border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--purple);
-      color: #fff;
-    }
-
-    .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 26px;
-      box-shadow: var(--shadow);
-      margin-bottom: 24px;
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
+      transition: all 0.2s;
+      display: inline-flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 5px;
     }
 
-    .section-head h2 {
-      font-size: 19px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill-badge {
-      background: var(--purple-light);
-      color: var(--purple);
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-
-    /* Dropzone */
-    .drop-zone {
-      border: 2px dashed var(--purple);
-      background: var(--bg-soft);
-      border-radius: var(--radius-md);
-      padding: 22px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      margin-bottom: 18px;
-    }
-
-    .drop-zone:hover, .drop-zone.dragover {
-      background: var(--purple-light);
-    }
-
-    .drop-zone strong {
-      display: block;
-      font-size: 15px;
-      color: var(--purple);
-      margin-bottom: 4px;
-    }
-
-    .drop-zone span {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .settings-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 780px) {
-      .settings-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field-group label {
-      display: block;
-      font-size: 12.5px;
+    .btn-header.primary-action {
+      background: #7dd3fc;
+      color: #3a2314;
+      border-color: #e0f2fe;
       font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      box-shadow: 0 3px 12px rgba(125, 211, 252, 0.35);
     }
 
-    input[type="text"], select, textarea {
-      width: 100%;
-      background: var(--bg-soft);
+    .btn-header:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: -18px auto 0;
+      padding: 0 14px;
+    }
+
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .widgets-grid { grid-template-columns: 1fr; }
+    }
+
+    .widget-card {
+      background: var(--cream-card);
+      border-radius: 18px;
+      padding: 14px 16px;
       border: 1.5px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 14px;
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    input[type="text"]:focus, select:focus, textarea:focus {
-      border-color: var(--purple);
-    }
-
-    textarea {
-      min-height: 175px;
-      resize: vertical;
-      line-height: 1.7;
-    }
-
-    .bottom-controls {
+      box-shadow: 0 4px 14px rgba(74, 46, 27, 0.06);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    .word-stat {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--bg-soft);
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    /* Output Cheat Sheet View */
-    #resultView {
-      display: none;
-    }
-
-    #resultView.active {
-      display: block;
-    }
-
-    .export-toolbar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 18px;
-      margin-bottom: 18px;
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .export-btns {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    #captureArea {
-      background: var(--bg-main);
-      padding: 14px;
-      border-radius: var(--radius-lg);
-    }
-
-    .hero-sheet-header {
-      background: linear-gradient(135deg, var(--purple), #43289e);
-      color: #fff;
-      border-radius: 22px;
-      padding: 24px 26px;
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-sheet-header h3 {
-      font-size: 23px;
-      font-weight: 900;
-      margin-bottom: 4px;
-    }
-
-    .hero-sheet-header p {
-      font-size: 13px;
-      opacity: 0.9;
-    }
-
-    .sheet-tag {
-      background: var(--yellow);
-      color: #1e1a2d;
-      font-weight: 800;
-      font-size: 12.5px;
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-
-    @media (max-width: 840px) {
-      .summary-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .s-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .s-card.wide {
-      grid-column: 1 / -1;
-    }
-
-    .s-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1.5px solid var(--border);
-      padding-bottom: 10px;
-    }
-
-    .s-card-head h4 {
-      font-size: 16.5px;
-      font-weight: 800;
-      color: var(--purple);
-    }
-
-    .count-chip {
-      background: var(--purple-light);
-      color: var(--purple);
-      font-weight: 800;
-      font-size: 12px;
-      padding: 3px 11px;
-      border-radius: 999px;
-    }
-
-    .item-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
       gap: 10px;
     }
 
-    .item-list li {
-      background: var(--bg-soft);
+    .stat-box-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-box-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--brown-main);
+    }
+
+    .stat-box-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .baby-badge {
+      background: var(--baby-blue-soft);
+      color: var(--baby-blue-deep);
+      font-weight: 700;
+      font-size: 1.15rem;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--baby-blue);
+      text-align: center;
+      min-width: 74px;
+    }
+
+    .pomo-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .pomo-mode-tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 4px;
+      align-items: center;
+    }
+
+    .pomo-tab {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      border-right: 4px solid var(--purple);
-      padding: 11px 14px;
-      border-radius: 13px;
-      font-size: 14px;
+      background: var(--cream-alt);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .pomo-tab.active {
+      background: var(--brown-main);
+      color: #faf6ef;
+      border-color: var(--brown-main);
+    }
+
+    body.dark-mode .pomo-tab.active {
+      background: var(--baby-blue);
+      color: #231811;
+      border-color: var(--baby-blue);
+    }
+
+    .pomo-time {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .pomo-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pomo-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--cream-alt);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pomo-btn.start {
+      background: var(--brown-main);
+      color: #faf6ef;
+      border-color: var(--brown-main);
+    }
+
+    body.dark-mode .pomo-btn.start {
+      background: var(--baby-blue);
+      color: #231811;
+      border-color: var(--baby-blue);
+    }
+
+    .pomo-settings-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .pomo-custom-panel {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pomo-custom-panel.open { display: flex; }
+
+    .pomo-custom-panel input {
+      width: 58px;
+      padding: 3px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      text-align: center;
+    }
+
+    .utility-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .util-btn {
+      background: var(--cream-card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .util-btn:hover, .util-btn.active-tab {
+      border-color: var(--baby-blue-deep);
+      background: var(--baby-blue-soft);
+      color: var(--baby-blue-deep);
+    }
+
+    .card-panel {
+      background: var(--cream-card);
+      border-radius: 22px;
+      padding: 20px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 5px 18px rgba(74, 46, 27, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--brown-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upload-dropzone {
+      border: 2px dashed var(--baby-blue-deep);
+      background: var(--baby-blue-soft);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 14px;
+    }
+
+    .upload-dropzone:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.14);
+    }
+
+    .upload-dropzone-icon {
+      font-size: 2.1rem;
+      margin-bottom: 4px;
+    }
+
+    .upload-dropzone-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--baby-blue-deep);
+    }
+
+    .upload-dropzone-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.94rem;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 155px;
+      resize: vertical;
       line-height: 1.65;
     }
 
-    .item-list li.en-line {
-      border-right: 1px solid var(--border);
-      border-left: 4px solid var(--purple);
-      direction: ltr;
-      text-align: left;
-      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--baby-blue-deep);
     }
 
-    .kw-mark {
-      background: var(--yellow-soft);
-      color: var(--purple);
-      font-weight: 800;
+    .ai-mode-wrapper {
+      margin-bottom: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      background: var(--cream-alt);
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .ai-mode-wrapper.active-ai {
+      border-color: var(--baby-blue-deep);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.12);
+    }
+
+    .ai-mode-toggle-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--brown-main);
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-align: inherit;
+    }
+
+    .ai-mode-badge {
+      font-size: 0.76rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--baby-blue-soft);
+      color: var(--baby-blue-deep);
+      border: 1px solid var(--baby-blue);
+    }
+
+    .ai-mode-body {
+      display: none;
+      padding: 0 15px 15px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .ai-mode-body.open {
+      display: block;
+      animation: fadeSlideDown 0.28s ease;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ai-grid-2 {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .ai-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .ai-hint-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .ai-hint-text a {
+      color: var(--baby-blue-deep);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .engine-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--baby-blue-soft);
+      color: var(--baby-blue-deep);
+      border: 1px solid var(--baby-blue);
+      margin-top: 4px;
+    }
+
+    .btn-generate {
+      width: 100%;
+      background: linear-gradient(135deg, #4a2e1b 0%, #6b4226 100%);
+      color: #bae6fd;
+      border: 2px solid #7dd3fc;
+      padding: 13px 20px;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(74, 46, 27, 0.22);
+    }
+
+    .btn-generate:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(74, 46, 27, 0.3);
+    }
+
+    .btn-generate:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .sheet-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .sheet-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-nav {
+      padding: 8px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--cream-alt);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-nav.primary {
+      background: var(--brown-main);
+      color: #faf6ef;
+      border-color: var(--baby-blue);
+    }
+
+    body.dark-mode .btn-nav.primary {
+      background: var(--baby-blue);
+      color: #231811;
+    }
+
+    #captureSheetArea {
+      background: var(--cream-bg);
+      padding: 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+    }
+
+    .sheet-banner-box {
+      background: var(--header-grad);
+      color: #faf6ef;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      border-bottom: 3px solid var(--baby-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .sheet-banner-box h2 {
+      font-size: 1.35rem;
+      color: #bae6fd;
+    }
+
+    .sheet-banner-box p {
+      font-size: 0.85rem;
+      opacity: 0.92;
+    }
+
+    .summary-section-box {
+      background: var(--cream-card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .summary-box-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--brown-main);
+    }
+
+    .count-pill {
+      background: var(--baby-blue-soft);
+      color: var(--baby-blue-deep);
+      border: 1px solid var(--baby-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .bullet-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bullet-items li {
+      background: var(--cream-alt);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--baby-blue-deep);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+    }
+
+    .bullet-items li.en-item {
+      border-right: 1px solid var(--border);
+      border-left: 4px solid var(--baby-blue-deep);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .kw-highlight {
+      background: var(--baby-blue-soft);
+      color: var(--baby-blue-deep);
       padding: 1px 6px;
       border-radius: 6px;
+      font-weight: 700;
     }
 
     .comp-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
-      border-radius: 14px;
+      font-size: 0.9rem;
+      border-radius: 12px;
       overflow: hidden;
     }
 
     .comp-table th, .comp-table td {
       border: 1px solid var(--border);
-      padding: 11px 14px;
+      padding: 9px 12px;
       text-align: start;
     }
 
     .comp-table th {
-      background: var(--purple);
-      color: #fff;
-      font-weight: 800;
+      background: var(--brown-main);
+      color: #faf6ef;
+    }
+
+    body.dark-mode .comp-table th {
+      background: #331f13;
+      color: #bae6fd;
     }
 
     .comp-table tr:nth-child(even) td {
-      background: var(--bg-soft);
+      background: var(--cream-alt);
     }
 
-    .terms-wrap {
+    .terms-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 9px;
     }
 
-    .term-chip {
-      background: var(--bg-soft);
+    .term-card {
+      background: var(--cream-alt);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 9px 12px;
     }
 
-    .term-chip strong {
+    .term-card strong {
       display: block;
-      color: var(--purple);
-      font-size: 14px;
+      color: var(--brown-main);
+      font-size: 0.95rem;
     }
 
-    .term-chip span {
-      font-size: 12.5px;
+    .term-card span {
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
-    .mnemonic-row {
+    .mnemonic-bar {
       display: flex;
       gap: 8px;
-    }
-
-    .mnemonic-out {
-      background: var(--yellow-soft);
-      border: 1.5px solid var(--yellow);
-      border-radius: 14px;
-      padding: 13px 15px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    /* History Tab */
-    #historyView {
-      display: none;
-    }
-
-    #historyView.active {
-      display: block;
-    }
-
-    .history-item {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
       margin-bottom: 10px;
     }
 
-    /* Footer Signature matching QuizMe */
-    .app-footer {
-      background: var(--bg-card);
-      border-top: 1px solid var(--border);
-      padding: 20px 18px;
-      margin-top: auto;
-      text-align: center;
+    .mnemonic-result {
+      background: var(--baby-blue-soft);
+      border: 1.5px solid var(--baby-blue);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
     }
 
-    .footer-inner {
-      max-width: 1080px;
-      margin: 0 auto;
+    .history-card {
+      background: var(--cream-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .sig-line {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--text-main);
+    .tour-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      pointer-events: none;
+      display: none;
     }
-
-    .sig-line span {
-      color: var(--purple);
+    .tour-overlay.active {
+      display: block;
+      pointer-events: auto;
     }
-
-    .sig-sub {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      font-weight: 600;
+    .tour-spotlight {
+      position: fixed;
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(27, 17, 11, 0.76), 0 0 0 3px #7dd3fc, 0 0 22px rgba(125, 211, 252, 0.7);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 10001;
     }
-
-    .sheet-footer-sig {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 12.5px;
+    .tour-popover {
+      position: fixed;
+      width: min(330px, calc(100vw - 28px));
+      background: var(--cream-card);
+      color: var(--text);
+      border: 2px solid #7dd3fc;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      z-index: 10002;
+    }
+    .tour-step-badge {
+      display: inline-block;
+      background: var(--baby-blue-soft);
+      color: var(--baby-blue-deep);
+      border: 1px solid var(--baby-blue);
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--text-muted);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tour-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--brown-main);
+      margin-bottom: 6px;
+    }
+    .tour-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .tour-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
       padding-top: 10px;
-      border-top: 1px dashed var(--border);
+    }
+    .tour-btn {
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--cream-alt);
+      color: var(--text);
+    }
+    .tour-btn.primary {
+      background: var(--brown-main);
+      color: #faf6ef;
+      border-color: var(--baby-blue);
+    }
+    .tour-btn.skip {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 24px;
     }
 
     @media print {
-      .navbar, .tabs-bar, #generatorView, #historyView, .export-toolbar, .no-print, .app-footer {
+      .header, .widgets-grid, .utility-bar, #viewGenerator, #viewHistory, .sheet-top-bar, .mnemonic-bar, .footer-note, .tour-overlay {
         display: none !important;
       }
       body {
         background: #fff !important;
         color: #000 !important;
-      }
-      #resultView, #captureArea {
-        display: block !important;
         padding: 0 !important;
       }
-      .s-card {
+      .container {
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      #viewSummary, #captureSheetArea {
+        display: block !important;
+        border: none !important;
         box-shadow: none !important;
-        break-inside: avoid;
+        padding: 0 !important;
       }
     }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
-      <div class="brand-box">
-        <div class="brand-icon">ل</div>
-        <div>
-          <div class="brand-title">لخّصلي | Lakhassly</div>
-          <div class="brand-sub">منصة تلخيص المحاضرات وصناعة ورق المراجعة الذكي</div>
-        </div>
+
+  <div id="splashScreen" onclick="hideSplash()">
+    <div class="splash-emblem">📝</div>
+    <div class="splash-title" id="splashTitle">لخّصلي</div>
+    <div class="splash-sub" id="splashSub">حوّل محاضراتك لورقة مراجعة ذكية فوراً</div>
+    <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+  </div>
+
+  <canvas id="celebrationCanvas"></canvas>
+  <div id="celebrationToast" class="celebration-toast">✨ <span id="celebrationToastText"></span></div>
+
+  <div class="header">
+    <div class="header-toolbar">
+      <div class="toolbar-group">
+        <select class="tool-select" id="langSelect" onchange="changeLanguage(this.value)" title="Language">
+          <option value="ar">🌐 العربية</option>
+          <option value="en">🌐 English</option>
+          <option value="fr">🌐 Français</option>
+        </select>
+        <button class="tool-btn" id="installPwaBtn" onclick="triggerInstallPWA()" style="display:none;">📲 <span data-i18n="installApp">تثبيت التطبيق</span></button>
       </div>
 
-      <div class="nav-tools">
-        <button class="btn btn-soft" id="sampleBtn" type="button">مثال صيدلي جاهز</button>
-        <button class="theme-toggle" id="themeToggle" type="button" title="تبديل المظهر">
-          <span class="toggle-thumb" id="toggleIcon">☀️</span>
+      <div class="toolbar-group">
+        <button class="tool-btn" id="replayTourBtn" onclick="startOnboardingTour(true)">❓ <span data-i18n="tourBtn">شرح الأزرار</span></button>
+        <button class="theme-switch" id="darkModeSwitch" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode">
+          <span class="switch-stars">✦ ✧</span>
+          <span class="switch-clouds">☁</span>
+          <span class="switch-knob"></span>
         </button>
       </div>
     </div>
-  </header>
 
-  <main class="main-wrap">
-    <div class="tabs-bar">
-      <button class="tab-btn active" id="tabGen" type="button">تلخيص محاضرة جديدة</button>
-      <button class="tab-btn" id="tabHist" type="button">ملخصاتي المحفوظة (<span id="histCount">0</span>)</button>
+    <div class="header-main">
+      <div>
+        <h1 class="brand-title" data-i18n="appName">لخّصلي</h1>
+        <p class="header-sub" data-i18n="appSubtitle">ارفع ملف المحاضرة أو الصق النص واستخرج الزتونة وورقة المراجعة فوراً</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-header primary-action" id="newSummaryTopBtn" onclick="switchView('generator')">✨ <span data-i18n="newSumBtn">تلخيص جديد</span></button>
+        <button class="btn-header" id="historyTopBtn" onclick="switchView('history')">📚 <span data-i18n="historyBtn">ملخصاتي المحفوظة</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="widgets-grid" id="widgetsSection">
+      <div class="widget-card">
+        <div>
+          <div class="stat-box-title" data-i18n="statsWidgetTitle">📚 إحصائيات المذاكرة</div>
+          <div class="stat-box-val" id="totalSummariesDisplay">0 ملخص</div>
+          <div class="stat-box-sub" id="totalWordsSavedDisplay">0 كلمة تم اختصارها</div>
+        </div>
+        <div class="baby-badge" id="compressionBadge">80% ⚡</div>
+      </div>
+
+      <div class="widget-card" style="flex-direction: column; align-items: stretch;">
+        <div class="pomo-box">
+          <div>
+            <div class="pomo-mode-tabs">
+              <button class="pomo-tab active" id="pomoFocusTab" onclick="setPomoMode('focus')">تركيز 25د</button>
+              <button class="pomo-tab" id="pomoBreakTab" onclick="setPomoMode('break')">راحة 5د</button>
+              <button class="pomo-settings-btn" onclick="togglePomoSettings()">⚙️ <span data-i18n="pomoEdit">تعديل</span></button>
+            </div>
+            <div class="pomo-time" id="pomoDisplay">25:00</div>
+          </div>
+          <div class="pomo-controls">
+            <button class="pomo-btn start" id="pomoStartBtn" onclick="togglePomo()" data-i18n="pomoStart">ابدأ</button>
+            <button class="pomo-btn" onclick="resetPomo()" data-i18n="pomoReset">إعادة</button>
+          </div>
+        </div>
+        <div class="pomo-custom-panel" id="pomoCustomPanel">
+          <label><span data-i18n="pomoStudyLbl">مذاكرة (د):</span> <input type="number" id="customFocusInput" min="1" max="180" value="25" /></label>
+          <label><span data-i18n="pomoBreakLbl">راحة (د):</span> <input type="number" id="customBreakInput" min="1" max="60" value="5" /></label>
+          <button class="pomo-btn start" onclick="savePomoDurations()" data-i18n="saveBtn">حفظ</button>
+        </div>
+      </div>
     </div>
 
-    <!-- Generator View -->
-    <div id="generatorView">
-      <section class="panel-card">
-        <div class="section-head">
-          <h2>إعداد ورقة المراجعة</h2>
-          <span class="pill-badge">يعمل 100% بدون إنترنت • Offline Engine</span>
-        </div>
+    <div class="utility-bar" id="utilityBarSection">
+      <button class="util-btn" onclick="exportBackupJSON()">💾 <span data-i18n="exportJson">نسخة احتياطية</span></button>
+      <button class="util-btn" onclick="document.getElementById('importFileInput').click()">📂 <span data-i18n="importJson">استعادة نسخة</span></button>
+      <button class="util-btn" id="exportSheetPngTopBtn" onclick="exportSummarySheetPNG()" style="display:none;">🖼️ <span data-i18n="exportPng">حفظ الملخص كصورة</span></button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+    </div>
 
-        <div class="drop-zone" id="dropZone">
-          <strong>اسحب ملف المحاضرة هنا (PDF أو TXT) أو اضغط للاختيار</strong>
-          <span>يتم استخراج النص وتلخيصه محلياً على جهازك في ثوانٍ</span>
-          <input type="file" id="fileInput" accept=".pdf,.txt" hidden />
-        </div>
+    <div id="viewGenerator" class="card-panel">
+      <div class="section-heading">📄 <span data-i18n="genHeading">إعداد الملخص من المحاضرة</span></div>
 
-        <div class="settings-grid">
-          <div class="field-group">
-            <label for="lecTitle">عنوان المحاضرة أو المادة</label>
-            <input type="text" id="lecTitle" placeholder="مثال: Clinical Pharmacy - Heart Failure" />
-          </div>
-          <div class="field-group">
-            <label for="focusSelect">نمط الاستخراج</label>
-            <select id="focusSelect">
-              <option value="balanced">متوازن (نقاط + تعاريف + مقارنات)</option>
-              <option value="clinical">تركيز إكلينيكي (أدوية، جرعات، موانع)</option>
-              <option value="exam">زتونة ليلة الامتحان (أهم 10 جمل فقط)</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label for="pointsLimit">عدد النقاط الأساسية</label>
-            <select id="pointsLimit">
-              <option value="6">6 نقاط مركزة</option>
-              <option value="8" selected>8 نقاط شاملة</option>
-              <option value="12">12 نقطة مفصلة</option>
-            </select>
-          </div>
+      <div class="upload-dropzone" id="uploadDropzone" onclick="document.getElementById('lectureFileInput').click()">
+        <div class="upload-dropzone-icon">📎</div>
+        <div class="upload-dropzone-title" data-i18n="uploadTitle">اضغط لرفع ملف المحاضرة (PDF أو TXT)</div>
+        <div class="upload-dropzone-sub" id="uploadStatusText" data-i18n="uploadSub">أو الصق نص المحاضرة مباشرة في المربع بالأسفل</div>
+        <input type="file" id="lectureFileInput" accept=".pdf,.txt,.md" style="display:none;" onchange="handleLectureFileUpload(event)" />
+      </div>
+
+      <div class="field-group" style="margin-bottom: 12px;">
+        <label data-i18n="sumTitleLabel">عنوان المحاضرة / اسم المادة</label>
+        <input type="text" id="sumTitleInput" data-i18n-placeholder="sumTitlePlaceholder" placeholder="مثلاً: Clinical Pharmacy - Hypertension" />
+      </div>
+
+      <div class="field-group" style="margin-bottom: 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label data-i18n="lectureTextLabel">محتوى المحاضرة (عربي أو إنجليزي)</label>
+          <button type="button" class="pomo-settings-btn" onclick="loadSampleLecture()">✨ <span data-i18n="loadSampleBtn">تجربة بنص جاهز</span></button>
+        </div>
+        <textarea id="lectureTextInput" data-i18n-placeholder="lectureTextPlaceholder" placeholder="الصق هنا فقرات المحاضرة، التعريفات، النقاط المهمة، أو ارفع ملف PDF ليتم استخراج النص وتلخيصه تلقائياً..."></textarea>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field-group">
+          <label data-i18n="focusModeLabel">نمط التلخيص</label>
+          <select id="focusModeSelect">
+            <option value="balanced" data-i18n="modeBalanced">شامل متوازن (نقاط + تعاريف + مقارنات)</option>
+            <option value="clinical" data-i18n="modeClinical">تركيز إكلينيكي (أدوية، جرعات، موانع)</option>
+            <option value="exam" data-i18n="modeExam">زتونة ليلة الامتحان (مركّز جداً)</option>
+          </select>
         </div>
 
         <div class="field-group">
-          <label for="lecText">محتوى المحاضرة</label>
-          <textarea id="lecText" placeholder="انسخ نص المحاضرة هنا (عربي أو إنجليزي)..."></textarea>
+          <label data-i18n="pointsCountLabel">عدد النقاط الأساسية</label>
+          <select id="pointsCountSelect">
+            <option value="6">6</option>
+            <option value="8" selected>8</option>
+            <option value="12">12</option>
+            <option value="15">15</option>
+          </select>
         </div>
 
-        <div class="bottom-controls">
-          <span class="word-stat" id="wordStat">0 كلمة | بانتظار النص</span>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-soft" id="clearBtn" type="button">مسح النص</button>
-            <button class="btn btn-purple" id="summarizeBtn" type="button">لخّصلي المحاضرة الآن</button>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- Result View -->
-    <div id="resultView">
-      <div class="export-toolbar">
-        <button class="btn btn-soft" id="backToEditBtn" type="button">تعديل النص أو محاضرة جديدة</button>
-        <div class="export-btns">
-          <button class="btn btn-yellow" id="savePngBtn" type="button">حفظ كصورة (PNG)</button>
-          <button class="btn btn-purple" id="printBtn" type="button">طباعة / حفظ PDF</button>
-          <button class="btn btn-soft" id="copyBtn" type="button">نسخ الملخص</button>
+        <div class="field-group">
+          <label data-i18n="sumLangLabel">لغة الملخص</label>
+          <select id="sumLangSelect">
+            <option value="same" data-i18n="langSame">نفس لغة المحاضرة</option>
+            <option value="ar_en" data-i18n="langArEn">شرح عربي مع مصطلحات إنجليزي</option>
+          </select>
         </div>
       </div>
 
-      <div id="captureArea">
-        <div class="hero-sheet-header">
+      <div class="ai-mode-wrapper" id="aiModeWrapper">
+        <button type="button" class="ai-mode-toggle-btn" onclick="toggleGeminiAiPanel()">
+          <span>✨ <span data-i18n="aiToggleTitle">تفعيل وضع الذكاء الاصطناعي المتقدم (Gemini AI)</span></span>
+          <span class="ai-mode-badge" id="aiStatusBadge" data-i18n="aiBadgeOptional">اختياري</span>
+        </button>
+        <div class="ai-mode-body" id="aiModeBody">
+          <div class="ai-grid-2">
+            <div class="field-group">
+              <label data-i18n="aiKeyLabel">مفتاح Gemini API المجاني</label>
+              <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." oninput="saveGeminiKeyPref(this.value)" />
+            </div>
+            <div class="field-group">
+              <label data-i18n="aiDepthLabel">أسلوب الصياغة الذكية</label>
+              <select id="aiDepthSelect" onchange="saveGeminiDepthPref(this.value)">
+                <option value="highyield" data-i18n="depthHighYield">ورقة مراجعة High-Yield للامتحان</option>
+                <option value="structured" data-i18n="depthStructured">شرح مبسط ومنظم خطوة بخطوة</option>
+                <option value="tables" data-i18n="depthTables">تركيز على الجداول والفروقات والموانع</option>
+              </select>
+            </div>
+          </div>
+          <div class="ai-hint-text" data-i18n="aiHintHtml">
+            احصل على مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (يُحفظ في localStorage على متصفحك فقط). في حال عدم إدخال مفتاح أو انقطاع الإنترنت، ينتقل التطبيق تلقائياً للمحرك المحلي الذكي دون توقف.
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="generateStartBtn" onclick="startLectureSummary()">🚀 <span data-i18n="generateStartBtn">لخّصلي المحاضرة الآن</span></button>
+    </div>
+
+    <div id="viewSummary" class="card-panel" style="display:none;">
+      <div class="sheet-top-bar">
+        <div>
+          <span class="engine-status-pill" id="activeEnginePill">🧠 المحرك المحلي الذكي (أوفلاين)</span>
+        </div>
+        <div class="sheet-actions-row">
+          <button class="btn-nav" onclick="switchView('generator')">✏️ <span data-i18n="editSourceBtn">تعديل النص</span></button>
+          <button class="btn-nav primary" onclick="exportSummarySheetPNG()">🖼️ <span data-i18n="savePngBtn">حفظ كصورة</span></button>
+          <button class="btn-nav" onclick="window.print()">🖨️ <span data-i18n="printPdfBtn">طباعة / PDF</span></button>
+          <button class="btn-nav" id="copySummaryBtn" onclick="copySummaryText()">📋 <span data-i18n="copyBtn">نسخ</span></button>
+        </div>
+      </div>
+
+      <div id="captureSheetArea">
+        <div class="sheet-banner-box">
           <div>
-            <h3 id="sheetTitle">عنوان المحاضرة</h3>
-            <p id="sheetMeta">تم التلخيص بواسطة منصة لخّصلي • Lakhassly</p>
+            <h2 id="sheetTitleText">عنوان المحاضرة</h2>
+            <p id="sheetMetaText">تم التلخيص بواسطة لخّصلي</p>
           </div>
-          <span class="sheet-tag">PharmD High-Yield Sheet</span>
+          <span class="baby-badge" style="font-size:0.88rem; padding:5px 12px;">High-Yield Sheet</span>
         </div>
 
-        <div class="summary-grid">
-          <div class="s-card">
-            <div class="s-card-head">
-              <h4>أهم النقاط الحاسمة (High-Yield)</h4>
-              <span class="count-chip" id="cKey">0</span>
-            </div>
-            <ul class="item-list" id="listKey"></ul>
+        <div class="summary-section-box">
+          <div class="summary-box-header">
+            <span class="summary-box-title">🎯 <span data-i18n="cardHighYield">أهم النقاط الحاسمة (High-Yield)</span></span>
+            <span class="count-pill" id="keyCountPill">0</span>
           </div>
-
-          <div class="s-card">
-            <div class="s-card-head">
-              <h4>التعاريف والمفاهيم الأساسية</h4>
-              <span class="count-chip" id="cDef">0</span>
-            </div>
-            <ul class="item-list" id="listDef"></ul>
-          </div>
-
-          <div class="s-card wide">
-            <div class="s-card-head">
-              <h4>جدول المقارنات والفروقات</h4>
-              <span class="count-chip" id="cComp">0</span>
-            </div>
-            <div id="compBox"></div>
-          </div>
-
-          <div class="s-card">
-            <div class="s-card-head">
-              <h4>أهم المصطلحات والمختصرات</h4>
-              <span class="count-chip" id="cTerm">0</span>
-            </div>
-            <div class="terms-wrap" id="termsBox"></div>
-          </div>
-
-          <div class="s-card">
-            <div class="s-card-head">
-              <h4>صانع حيل الحفظ (Mnemonic)</h4>
-              <span class="count-chip">أداة مساعدة</span>
-            </div>
-            <p style="font-size:13px; color:var(--text-muted);">اكتب أسماء الأدوية أو الأعراض مفصولة بفاصلة لتجميع حروفها الأولى:</p>
-            <div class="mnemonic-row no-print">
-              <input type="text" id="mnemInput" placeholder="Atenolol, Bisoprolol, Carvedilol..." />
-              <button class="btn btn-purple" id="mnemBtn" type="button">اجمع</button>
-            </div>
-            <div class="mnemonic-out" id="mnemOut">ستظهر الكلمة المفتاحية هنا لتسهيل الحفظ.</div>
-          </div>
+          <ul class="bullet-items" id="keyPointsContainer"></ul>
         </div>
 
-        <div class="sheet-footer-sig">
-          تم التلخيص والتنسيق بواسطة منصة لخّصلي (Lakhassly) • إعداد وتطوير: د/ أبوبكر ممدوح
+        <div class="summary-section-box">
+          <div class="summary-box-header">
+            <span class="summary-box-title">📖 <span data-i18n="cardDefs">التعاريف والمفاهيم الأساسية</span></span>
+            <span class="count-pill" id="defCountPill">0</span>
+          </div>
+          <ul class="bullet-items" id="defsContainer"></ul>
+        </div>
+
+        <div class="summary-section-box">
+          <div class="summary-box-header">
+            <span class="summary-box-title">⚖️ <span data-i18n="cardComp">جدول المقارنات والفروقات</span></span>
+            <span class="count-pill" id="compCountPill">0</span>
+          </div>
+          <div id="compTableContainer"></div>
+        </div>
+
+        <div class="summary-section-box">
+          <div class="summary-box-header">
+            <span class="summary-box-title">🧬 <span data-i18n="cardTerms">المصطلحات والمختصرات الطبية</span></span>
+            <span class="count-pill" id="termCountPill">0</span>
+          </div>
+          <div class="terms-grid" id="termsGridContainer"></div>
+        </div>
+
+        <div class="summary-section-box" style="margin-bottom:0;">
+          <div class="summary-box-header">
+            <span class="summary-box-title">💡 <span data-i18n="cardMnemonic">صانع حيل الحفظ (Mnemonic Maker)</span></span>
+            <span class="count-pill">تفاعلي</span>
+          </div>
+          <div class="mnemonic-bar">
+            <input type="text" id="mnemonicInput" placeholder="Atenolol, Bisoprolol, Carvedilol..." />
+            <button type="button" class="btn-nav primary" onclick="buildMnemonic()">اجمع</button>
+          </div>
+          <div class="mnemonic-result" id="mnemonicOutput">اكتب العناصر مفصولة بفاصلة لتجميع أول حروفها وتسهيل الحفظ.</div>
+        </div>
+
+        <div style="text-align:center; font-size:0.82rem; color:var(--text-muted); margin-top:14px; font-weight:700;" dir="ltr">
+          Lakhassly — Created by Abu Bakr ElShaar
         </div>
       </div>
     </div>
 
-    <!-- History View -->
-    <div id="historyView">
-      <section class="panel-card">
-        <div class="section-head">
-          <h2>سجل الملخصات المحفوظة على جهازك</h2>
-          <button class="btn btn-soft" id="clearHistBtn" type="button">مسح السجل</button>
-        </div>
-        <div id="historyList"></div>
-      </section>
+    <div id="viewHistory" class="card-panel" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+        <div class="section-heading" style="margin-bottom:0;">📚 <span data-i18n="historyHeading">سجل ملخصاتك السابقة</span></div>
+        <button class="pomo-btn" onclick="clearSummaryHistory()" style="color:var(--danger);" data-i18n="clearHistoryBtn">مسح السجل</button>
+      </div>
+      <div id="historyListContainer"></div>
     </div>
-  </main>
 
-  <footer class="app-footer">
-    <div class="footer-inner">
-      <div class="sig-line">تصميم وتطوير: <span>د/ أبوبكر ممدوح حمزة</span> | Dr. Abo Bakr Mamdouh</div>
-      <div class="sig-sub">كلية الصيدلة — جامعة الزقازيق • جميع الحقوق محفوظة © 2026 لخّصلي (Lakhassly)</div>
+    <div class="footer-note">
+      <div data-i18n="footerNote">لخّصلي — توليد ملخصات ذكية فورية من محاضراتك بدون إنترنت أو مع Gemini AI</div>
+      <div style="margin-top: 6px; font-weight: 700; color: var(--brown-main); letter-spacing: 0.4px;" dir="ltr">Created by Abu Bakr ElShaar</div>
     </div>
-  </footer>
+  </div>
+
+  <div class="tour-overlay" id="tourOverlay">
+    <div class="tour-spotlight" id="tourSpotlight"></div>
+    <div class="tour-popover" id="tourPopover">
+      <div class="tour-step-badge" id="tourStepBadge">1 / 5</div>
+      <div class="tour-title" id="tourTitle"></div>
+      <div class="tour-desc" id="tourDesc"></div>
+      <div class="tour-footer">
+        <button class="tour-btn skip" id="tourSkipBtn" onclick="endOnboardingTour()">تخطي</button>
+        <div style="display:flex; gap:6px;">
+          <button class="tour-btn" id="tourPrevBtn" onclick="prevTourStep()">السابق</button>
+          <button class="tour-btn primary" id="tourNextBtn" onclick="nextTourStep()">التالي</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
+    function hideSplash() {
+      const splash = document.getElementById('splashScreen');
+      if (splash) splash.classList.add('hide');
+    }
+    setTimeout(hideSplash, 950);
+    window.addEventListener('load', () => setTimeout(hideSplash, 500));
+
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const lecText = document.getElementById('lecText');
-    const lecTitle = document.getElementById('lecTitle');
-    const focusSelect = document.getElementById('focusSelect');
-    const pointsLimit = document.getElementById('pointsLimit');
-    const wordStat = document.getElementById('wordStat');
-    const generatorView = document.getElementById('generatorView');
-    const resultView = document.getElementById('resultView');
-    const historyView = document.getElementById('historyView');
-    const tabGen = document.getElementById('tabGen');
-    const tabHist = document.getElementById('tabHist');
+    (function setupOfflinePWA() {
+      try {
+        const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#6b4226"/><rect x="18" y="18" width="476" height="476" rx="96" fill="none" stroke="#7dd3fc" stroke-width="18"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#bae6fd" font-family="serif" font-weight="bold" font-size="105">Lakhassly</text></svg>';
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+        const manifest = {
+          name: 'لخّصلي — Lakhassly',
+          short_name: 'لخّصلي',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#17100b',
+          theme_color: '#6b4226',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
 
-    const keywords = [
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+    function triggerInstallPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+      }
+    }
+
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        appName: 'لخّصلي',
+        splashSub: 'حوّل محاضراتك لورقة مراجعة ذكية فوراً',
+        appSubtitle: 'ارفع ملف المحاضرة أو الصق النص واستخرج الزتونة وورقة المراجعة فوراً',
+        installApp: 'تثبيت التطبيق',
+        tourBtn: 'شرح الأزرار',
+        tourSkip: 'تخطي',
+        tourPrev: 'السابق',
+        tourNext: 'التالي',
+        tourDone: 'ابدأ الآن ✓',
+        newSumBtn: 'تلخيص جديد',
+        historyBtn: 'ملخصاتي المحفوظة',
+        statsWidgetTitle: '📚 إحصائيات المذاكرة',
+        summariesCountText: (n) => `${n} ملخص محفوظ`,
+        wordsSavedText: (w) => `${w} كلمة تم تلخيصها`,
+        pomoFocus: (m) => `تركيز ${m}د`,
+        pomoBreak: (m) => `راحة ${m}د`,
+        pomoEdit: 'تعديل',
+        pomoStudyLbl: 'مذاكرة (د):',
+        pomoBreakLbl: 'راحة (د):',
+        saveBtn: 'حفظ',
+        pomoStart: 'ابدأ',
+        pomoPause: 'إيقاف',
+        pomoReset: 'إعادة',
+        pomoDoneMsg: 'انتهت جلسة المؤقت! أحسنت 👏',
+        exportJson: 'نسخة احتياطية',
+        importJson: 'استعادة نسخة',
+        exportPng: 'حفظ الملخص كصورة',
+        genHeading: 'إعداد الملخص من المحاضرة',
+        uploadTitle: 'اضغط لرفع ملف المحاضرة (PDF أو TXT)',
+        uploadSub: 'أو الصق نص المحاضرة مباشرة في المربع بالأسفل',
+        readingPdf: 'جاري استخراج النص من ملف PDF...',
+        pdfLoaded: (name, pages) => `تم استخراج النص بنجاح من "${name}" (${pages} صفحة)`,
+        sumTitleLabel: 'عنوان المحاضرة / اسم المادة',
+        sumTitlePlaceholder: 'مثلاً: Clinical Pharmacy - Hypertension',
+        lectureTextLabel: 'محتوى المحاضرة (عربي أو إنجليزي)',
+        loadSampleBtn: 'تجربة بنص جاهز',
+        lectureTextPlaceholder: 'الصق هنا فقرات المحاضرة، التعريفات، النقاط المهمة، أو ارفع ملف PDF ليتم استخراج النص وتلخيصه تلقائياً...',
+        focusModeLabel: 'نمط التلخيص',
+        modeBalanced: 'شامل متوازن (نقاط + تعاريف + مقارنات)',
+        modeClinical: 'تركيز إكلينيكي (أدوية، جرعات، موانع)',
+        modeExam: 'زتونة ليلة الامتحان (مركّز جداً)',
+        pointsCountLabel: 'عدد النقاط الأساسية',
+        sumLangLabel: 'لغة الملخص',
+        langSame: 'نفس لغة المحاضرة',
+        langArEn: 'شرح عربي مع مصطلحات إنجليزي',
+        aiToggleTitle: 'تفعيل وضع الذكاء الاصطناعي المتقدم (Gemini AI)',
+        aiBadgeOptional: 'اختياري',
+        aiBadgeActive: 'مُفعّل ✓',
+        aiKeyLabel: 'مفتاح Gemini API المجاني',
+        aiDepthLabel: 'أسلوب الصياغة الذكية',
+        depthHighYield: 'ورقة مراجعة High-Yield للامتحان',
+        depthStructured: 'شرح مبسط ومنظم خطوة بخطوة',
+        depthTables: 'تركيز على الجداول والفروقات والموانع',
+        aiHintHtml: 'احصل على مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (يُحفظ في localStorage على متصفحك فقط). في حال عدم إدخال مفتاح أو انقطاع الإنترنت، ينتقل التطبيق تلقائياً للمحرك المحلي الذكي دون توقف.',
+        generatingAiBtn: 'جاري تلخيص المحاضرة بالذكاء الاصطناعي... ⏳',
+        generateStartBtn: 'لخّصلي المحاضرة الآن',
+        engineLocalBadge: '🧠 المحرك المحلي الذكي (أوفلاين)',
+        engineGeminiBadge: '✨ وضع Gemini AI المتقدم',
+        editSourceBtn: 'تعديل النص',
+        savePngBtn: 'حفظ كصورة',
+        printPdfBtn: 'طباعة / PDF',
+        copyBtn: 'نسخ',
+        cardHighYield: 'أهم النقاط الحاسمة (High-Yield)',
+        cardDefs: 'التعاريف والمفاهيم الأساسية',
+        cardComp: 'جدول المقارنات والفروقات',
+        cardTerms: 'المصطلحات والمختصرات الطبية',
+        cardMnemonic: 'صانع حيل الحفظ (Mnemonic Maker)',
+        historyHeading: 'سجل ملخصاتك السابقة',
+        clearHistoryBtn: 'مسح السجل',
+        noHistoryText: 'لا توجد ملخصات مسجلة بعد. ابدأ أول ملخص الآن!',
+        footerNote: 'لخّصلي — توليد ملخصات ذكية فورية من محاضراتك بدون إنترنت أو مع Gemini AI',
+        alertShortText: 'من فضلك ارفع ملف محاضرة أو الصق نصاً أطول (على الأقل 3 جمل مفيدة) لاستخراج الملخص.',
+        summaryReadyToast: 'تم تجهيز ورقة المراجعة بنجاح! ✨',
+        tourSteps: [
+          { target: '#uploadDropzone', title: '1. رفع ملف المحاضرة 📎', desc: 'ارفع ملف PDF أو TXT للمحاضرة، وسيقوم لخّصلي باستخراج النص وتلخيصه تلقائياً بدون إنترنت.' },
+          { target: '#lectureTextInput', title: '2. أو لصق النص مباشرة ✍️', desc: 'تقدر تلصق أي فقرات أو محاضرة كاملة هنا (عربي أو إنجليزي) أو تجرب نص جاهز.' },
+          { target: '#focusModeSelect', title: '3. اختيار نمط التلخيص 🎯', desc: 'حدد إذا كنت عاوز تلخيص شامل متوازن، تركيز إكلينيكي على الأدوية والموانع، أو زتونة سريعة.' },
+          { target: '#aiModeWrapper', title: '4. الذكاء الاصطناعي أو المحرك المحلي ✨', desc: 'يعمل لخّصلي أوفلاين بمحرك استخراج ذكي، أو يمكنك إضافة مفتاح Gemini AI المجاني لتلخيص أعمق.' },
+          { target: '#darkModeSwitch', title: '5. الوضع الليلي والنهاري واللغات 🌐', desc: 'بدّل بين الوضع النهاري الكريمي والوضع الليلي الدافئ، أو غيّر لغة الواجهة في أي وقت.' }
+        ]
+      },
+      en: {
+        dir: 'ltr',
+        appName: 'Lakhassly',
+        splashSub: 'Turn Lectures into Smart Cheat Sheets Instantly',
+        appSubtitle: 'Upload your lecture file or paste text to extract high-yield summaries offline or with Gemini AI',
+        installApp: 'Install App',
+        tourBtn: 'Guide',
+        tourSkip: 'Skip',
+        tourPrev: 'Back',
+        tourNext: 'Next',
+        tourDone: 'Start Now ✓',
+        newSumBtn: 'New Summary',
+        historyBtn: 'Saved Summaries',
+        statsWidgetTitle: '📚 Study Progress',
+        summariesCountText: (n) => `${n} saved summaries`,
+        wordsSavedText: (w) => `${w} words summarized`,
+        pomoFocus: (m) => `Focus ${m}m`,
+        pomoBreak: (m) => `Break ${m}m`,
+        pomoEdit: 'Edit',
+        pomoStudyLbl: 'Study (m):',
+        pomoBreakLbl: 'Break (m):',
+        saveBtn: 'Save',
+        pomoStart: 'Start',
+        pomoPause: 'Pause',
+        pomoReset: 'Reset',
+        pomoDoneMsg: 'Timer session finished! Well done 👏',
+        exportJson: 'Backup (.json)',
+        importJson: 'Restore Backup',
+        exportPng: 'Save Sheet as Image',
+        genHeading: 'Create Cheat Sheet from Lecture',
+        uploadTitle: 'Tap to Upload Lecture File (PDF or TXT)',
+        uploadSub: 'Or paste your lecture text directly in the box below',
+        readingPdf: 'Extracting text from PDF...',
+        pdfLoaded: (name, pages) => `Extracted text from "${name}" (${pages} pages)`,
+        sumTitleLabel: 'Lecture / Course Title',
+        sumTitlePlaceholder: 'e.g., Clinical Pharmacy - Hypertension',
+        lectureTextLabel: 'Lecture Content (Arabic or English)',
+        loadSampleBtn: 'Try Sample Text',
+        lectureTextPlaceholder: 'Paste lecture paragraphs, definitions, key points, or upload a PDF file...',
+        focusModeLabel: 'Extraction Mode',
+        modeBalanced: 'Balanced (Key Points + Defs + Comparisons)',
+        modeClinical: 'Clinical Focus (Drugs, Doses, Contraindications)',
+        modeExam: 'Exam Cram (Ultra-Concise)',
+        pointsCountLabel: 'Key Points Limit',
+        sumLangLabel: 'Summary Language',
+        langSame: 'Same as Lecture',
+        langArEn: 'Arabic Explanation + English Terms',
+        aiToggleTitle: 'Enable Advanced AI Mode (Gemini AI)',
+        aiBadgeOptional: 'Optional',
+        aiBadgeActive: 'Active ✓',
+        aiKeyLabel: 'Free Gemini API Key',
+        aiDepthLabel: 'Summary Style',
+        depthHighYield: 'High-Yield Exam Cheat Sheet',
+        depthStructured: 'Simple Step-by-Step Breakdown',
+        depthTables: 'Focus on Comparisons & Contraindications',
+        aiHintHtml: 'Get a free key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (saved locally in your browser only). If left blank or offline, the app seamlessly falls back to the Smart Local Engine.',
+        generatingAiBtn: 'Summarizing with Gemini AI... ⏳',
+        generateStartBtn: 'Summarize Lecture Now',
+        engineLocalBadge: '🧠 Smart Local Engine (Offline)',
+        engineGeminiBadge: '✨ Gemini AI Mode',
+        editSourceBtn: 'Edit Text',
+        savePngBtn: 'Save PNG',
+        printPdfBtn: 'Print / PDF',
+        copyBtn: 'Copy',
+        cardHighYield: 'High-Yield Key Points',
+        cardDefs: 'Core Definitions & Concepts',
+        cardComp: 'Comparisons & Differences',
+        cardTerms: 'Medical Terms & Acronyms',
+        cardMnemonic: 'Mnemonic Maker',
+        historyHeading: 'Past Summaries History',
+        clearHistoryBtn: 'Clear History',
+        noHistoryText: 'No summaries saved yet. Create your first cheat sheet now!',
+        footerNote: 'Lakhassly — Instant offline & Gemini AI lecture summarizer',
+        alertShortText: 'Please upload a lecture file or paste at least 3 informative sentences.',
+        summaryReadyToast: 'Your High-Yield Cheat Sheet is ready! ✨',
+        tourSteps: [
+          { target: '#uploadDropzone', title: '1. Upload Lecture File 📎', desc: 'Upload a PDF or TXT file and Lakhassly will extract and summarize it offline.' },
+          { target: '#lectureTextInput', title: '2. Or Paste Text Directly ✍️', desc: 'Paste any lecture notes or paragraphs here or try the sample.' },
+          { target: '#focusModeSelect', title: '3. Choose Extraction Style 🎯', desc: 'Pick Balanced, Clinical Focus, or Exam Cram mode.' },
+          { target: '#aiModeWrapper', title: '4. Smart Local or Gemini AI ✨', desc: 'Works 100% offline or with your free Gemini API key for deeper synthesis.' },
+          { target: '#darkModeSwitch', title: '5. Day/Night Mode & Languages 🌐', desc: 'Switch between creamy daylight and warm dark mode or change language anytime.' }
+        ]
+      },
+      fr: {
+        dir: 'ltr',
+        appName: 'Lakhassly',
+        splashSub: 'Transformez vos cours en fiches de révision intelligentes',
+        appSubtitle: 'Importez un fichier de cours ou collez le texte pour générer une fiche de révision hors ligne ou avec Gemini AI',
+        installApp: 'Installer',
+        tourBtn: 'Guide',
+        tourSkip: 'Passer',
+        tourPrev: 'Précédent',
+        tourNext: 'Suivant',
+        tourDone: 'Commencer ✓',
+        newSumBtn: 'Nouveau Résumé',
+        historyBtn: 'Mes Résumés',
+        statsWidgetTitle: '📚 Statistiques',
+        summariesCountText: (n) => `${n} résumés enregistrés`,
+        wordsSavedText: (w) => `${w} mots résumés`,
+        pomoFocus: (m) => `Focus ${m}m`,
+        pomoBreak: (m) => `Pause ${m}m`,
+        pomoEdit: 'Modifier',
+        pomoStudyLbl: 'Étude (m):',
+        pomoBreakLbl: 'Pause (m):',
+        saveBtn: 'OK',
+        pomoStart: 'Démarrer',
+        pomoPause: 'Pause',
+        pomoReset: 'Reset',
+        pomoDoneMsg: 'Session terminée ! Bravo 👏',
+        exportJson: 'Sauvegarde (.json)',
+        importJson: 'Restaurer',
+        exportPng: 'Enregistrer Image (PNG)',
+        genHeading: 'Créer une Fiche depuis un Cours',
+        uploadTitle: 'Importer un fichier de cours (PDF ou TXT)',
+        uploadSub: 'Ou collez directement le texte de votre cours ci-dessous',
+        readingPdf: 'Extraction du texte PDF en cours...',
+        pdfLoaded: (name, pages) => `Texte extrait de "${name}" (${pages} pages)`,
+        sumTitleLabel: 'Titre du Cours',
+        sumTitlePlaceholder: 'ex. Pharmacie Clinique - Hypertension',
+        lectureTextLabel: 'Contenu du Cours',
+        loadSampleBtn: 'Texte Exemple',
+        lectureTextPlaceholder: 'Collez vos paragraphes et définitions ici ou importez un fichier PDF...',
+        focusModeLabel: 'Mode d’extraction',
+        modeBalanced: 'Équilibré (Points clés + Définitions + Comparaisons)',
+        modeClinical: 'Focus Clinique (Médicaments, Doses, Contre-indications)',
+        modeExam: 'Révision Express (Essentiel)',
+        pointsCountLabel: 'Nombre de points clés',
+        sumLangLabel: 'Langue du résumé',
+        langSame: 'Même langue que le cours',
+        langArEn: 'Explication arabe + termes anglais',
+        aiToggleTitle: 'Activer le Mode IA Avancé (Gemini AI)',
+        aiBadgeOptional: 'Optionnel',
+        aiBadgeActive: 'Actif ✓',
+        aiKeyLabel: 'Clé API Gemini Gratuite',
+        aiDepthLabel: 'Style de synthèse',
+        depthHighYield: 'Fiche High-Yield pour examen',
+        depthStructured: 'Explication structurée étape par étape',
+        depthTables: 'Focus sur les comparaisons et contre-indications',
+        aiHintHtml: 'Obtenez une clé gratuite sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (stockée uniquement dans votre navigateur). Sans clé ou hors ligne, le moteur local intelligent prend le relais.',
+        generatingAiBtn: 'Synthèse par IA en cours... ⏳',
+        generateStartBtn: 'Résumer le Cours Maintenant',
+        engineLocalBadge: '🧠 Moteur Local Intelligent (Hors ligne)',
+        engineGeminiBadge: '✨ Mode Gemini AI',
+        editSourceBtn: 'Modifier',
+        savePngBtn: 'Image PNG',
+        printPdfBtn: 'Imprimer / PDF',
+        copyBtn: 'Copier',
+        cardHighYield: 'Points Clés Essentiels (High-Yield)',
+        cardDefs: 'Définitions et Concepts',
+        cardComp: 'Tableau Comparatif',
+        cardTerms: 'Termes et Acronymes Médicaux',
+        cardMnemonic: 'Créateur de Mnémotechniques',
+        historyHeading: 'Historique des Résumés',
+        clearHistoryBtn: 'Effacer',
+        noHistoryText: 'Aucun résumé enregistré. Créez votre première fiche !',
+        footerNote: 'Lakhassly — Résumeur de cours hors ligne et Gemini AI',
+        alertShortText: 'Veuillez importer un cours ou coller au moins 3 phrases complètes.',
+        summaryReadyToast: 'Votre fiche de révision est prête ! ✨',
+        tourSteps: [
+          { target: '#uploadDropzone', title: '1. Importer un Cours 📎', desc: 'Importez un PDF ou TXT pour extraire et résumer le contenu automatiquement.' },
+          { target: '#lectureTextInput', title: '2. Ou Coller le Texte ✍️', desc: 'Collez vos notes de cours directement ici.' },
+          { target: '#focusModeSelect', title: '3. Choisir le Mode 🎯', desc: 'Sélectionnez Équilibré, Focus Clinique ou Révision Express.' },
+          { target: '#aiModeWrapper', title: '4. Moteur Local ou Gemini AI ✨', desc: 'Fonctionne hors ligne ou avec votre clé API Gemini gratuite.' },
+          { target: '#darkModeSwitch', title: '5. Mode Nuit & Langues 🌐', desc: 'Changez le thème ou la langue à tout moment.' }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'lakhassly_data_v1';
+    const PREFS_KEY = 'lakhassly_prefs_v1';
+    const TOUR_KEY = 'lakhassly_tour_seen_v1';
+
+    let prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{"lang":"ar","dark":false,"focusMin":25,"breakMin":5,"geminiKey":"","aiDepth":"highyield"}');
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"history":[]}');
+
+    function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+
+    function t(key, ...args) {
+      const dict = I18N[prefs.lang] || I18N.ar;
+      const val = dict[key] !== undefined ? dict[key] : I18N.ar[key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function applyPreferences() {
+      document.body.classList.toggle('dark-mode', !!prefs.dark);
+      document.getElementById('themeColorMeta').setAttribute('content', prefs.dark ? '#17100b' : '#5c3a21');
+      const lang = prefs.lang || 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = I18N[lang].dir;
+      document.getElementById('langSelect').value = lang;
+      document.title = t('appName') + ' — Lakhassly';
+      document.getElementById('splashTitle').textContent = t('appName');
+      document.getElementById('splashSub').textContent = t('splashSub');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'aiHintHtml') el.innerHTML = t(key);
+        else el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+      });
+
+      const keyInput = document.getElementById('geminiApiKeyInput');
+      if (keyInput && prefs.geminiKey) keyInput.value = prefs.geminiKey;
+      const depthSelect = document.getElementById('aiDepthSelect');
+      if (depthSelect && prefs.aiDepth) depthSelect.value = prefs.aiDepth;
+      updateAiBadgeUI();
+
+      updatePomoUI();
+      updateDashboardStats();
+    }
+
+    function toggleGeminiAiPanel() {
+      document.getElementById('aiModeBody').classList.toggle('open');
+    }
+
+    function saveGeminiKeyPref(val) {
+      prefs.geminiKey = val.trim();
+      savePrefs();
+      updateAiBadgeUI();
+    }
+
+    function saveGeminiDepthPref(val) {
+      prefs.aiDepth = val;
+      savePrefs();
+    }
+
+    function updateAiBadgeUI() {
+      const badge = document.getElementById('aiStatusBadge');
+      const wrapper = document.getElementById('aiModeWrapper');
+      if (!badge || !wrapper) return;
+      if (prefs.geminiKey && prefs.geminiKey.length > 10) {
+        badge.textContent = t('aiBadgeActive');
+        wrapper.classList.add('active-ai');
+      } else {
+        badge.textContent = t('aiBadgeOptional');
+        wrapper.classList.remove('active-ai');
+      }
+    }
+
+    function toggleDarkMode() {
+      prefs.dark = !prefs.dark;
+      savePrefs();
+      applyPreferences();
+    }
+
+    function changeLanguage(l) {
+      prefs.lang = l;
+      savePrefs();
+      applyPreferences();
+    }
+
+    let pomoMode = 'focus';
+    let pomoSeconds = (prefs.focusMin || 25) * 60;
+    let pomoInterval = null;
+
+    function togglePomoSettings() {
+      const p = document.getElementById('pomoCustomPanel');
+      p.classList.toggle('open');
+      if (p.classList.contains('open')) {
+        document.getElementById('customFocusInput').value = prefs.focusMin || 25;
+        document.getElementById('customBreakInput').value = prefs.breakMin || 5;
+      }
+    }
+
+    function savePomoDurations() {
+      prefs.focusMin = Math.min(180, Math.max(1, parseInt(document.getElementById('customFocusInput').value) || 25));
+      prefs.breakMin = Math.min(60, Math.max(1, parseInt(document.getElementById('customBreakInput').value) || 5));
+      savePrefs();
+      document.getElementById('pomoCustomPanel').classList.remove('open');
+      setPomoMode(pomoMode);
+    }
+
+    function updatePomoUI() {
+      document.getElementById('pomoFocusTab').textContent = t('pomoFocus', prefs.focusMin || 25);
+      document.getElementById('pomoBreakTab').textContent = t('pomoBreak', prefs.breakMin || 5);
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      document.getElementById('pomoDisplay').textContent = `${m}:${s}`;
+      document.getElementById('pomoStartBtn').textContent = pomoInterval ? t('pomoPause') : t('pomoStart');
+    }
+
+    function setPomoMode(mode) {
+      clearInterval(pomoInterval);
+      pomoInterval = null;
+      pomoMode = mode;
+      pomoSeconds = (mode === 'focus' ? (prefs.focusMin || 25) : (prefs.breakMin || 5)) * 60;
+      document.getElementById('pomoFocusTab').classList.toggle('active', mode === 'focus');
+      document.getElementById('pomoBreakTab').classList.toggle('active', mode === 'break');
+      updatePomoUI();
+    }
+
+    function togglePomo() {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        updatePomoUI();
+        return;
+      }
+      pomoInterval = setInterval(() => {
+        if (pomoSeconds > 0) {
+          pomoSeconds--;
+          updatePomoUI();
+        } else {
+          clearInterval(pomoInterval);
+          pomoInterval = null;
+          playFanfare();
+          updatePomoUI();
+          alert(t('pomoDoneMsg'));
+        }
+      }, 1000);
+      updatePomoUI();
+    }
+
+    function resetPomo() { setPomoMode(pomoMode); }
+
+    async function handleLectureFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('uploadStatusText');
+      if (!document.getElementById('sumTitleInput').value.trim()) {
+        document.getElementById('sumTitleInput').value = file.name.replace(/\.[^/.]+$/, '');
+      }
+
+      if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
+        statusEl.textContent = t('readingPdf');
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const strings = content.items.map(item => item.str);
+            fullText += strings.join(' ') + '\n\n';
+          }
+          document.getElementById('lectureTextInput').value = fullText.trim();
+          statusEl.textContent = t('pdfLoaded', file.name, pdf.numPages);
+        } catch (err) {
+          statusEl.textContent = 'تعذر قراءة ملف PDF، جرب نسخ النص ولصقه مباشرة.';
+        }
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById('lectureTextInput').value = e.target.result;
+          statusEl.textContent = t('pdfLoaded', file.name, 1);
+        };
+        reader.readAsText(file);
+      }
+      event.target.value = '';
+    }
+
+    function loadSampleLecture() {
+      document.getElementById('sumTitleInput').value = 'Clinical Pharmacy — Hypertension & Inhalers';
+      document.getElementById('lectureTextInput').value = [
+        'Hypertension: defined as persistent elevation of arterial blood pressure above 130/80 mmHg.',
+        'First-line antihypertensive drug classes include ACE inhibitors (such as Lisinopril and Enalapril), Angiotensin II Receptor Blockers (ARBs such as Losartan), Calcium Channel Blockers (CCBs such as Amlodipine), and Thiazide diuretics.',
+        'ACE inhibitors prevent the conversion of Angiotensin I to Angiotensin II and commonly cause dry cough and hyperkalemia due to bradykinin accumulation.',
+        'Contraindicated in pregnancy due to teratogenicity and in bilateral renal artery stenosis.',
+        'Beta-blockers (such as Bisoprolol and Metoprolol) decrease cardiac output by blocking beta-1 adrenergic receptors and are indicated in Heart Failure (HFrEF) or post-myocardial infarction.',
+        'MDI vs DPI: Metered-Dose Inhalers (MDIs) require slow and deep inhalation coordinated with actuation, whereas Dry Powder Inhalers (DPIs) require a fast and forceful inhalation effort.',
+        'Spacers are valved holding chambers attached to MDIs to reduce oropharyngeal deposition and improve lung bioavailability.'
+      ].join('\n');
+    }
+
+    const HIGH_YIELD_KW = [
       'first-line', 'first line', 'gold standard', 'drug of choice', 'contraindicated',
       'contraindication', 'black box', 'warning', 'most common', 'side effect',
       'adverse', 'mechanism', 'moa', 'dose', 'dosage', 'toxicity', 'antidote',
@@ -863,176 +1924,48 @@
       'يمنع', 'القاعدة', 'تشخيص', 'آلية', 'ملاحظة', 'هام'
     ];
 
-    function updateCounter() {
-      const val = lecText.value.trim();
-      const count = val ? val.split(/\s+/).length : 0;
-      wordStat.textContent = count + ' كلمة | ' + (count >= 15 ? 'جاهز للتلخيص' : 'أضف نص المحاضرة');
-    }
-
-    lecText.addEventListener('input', updateCounter);
-
-    // Theme Toggle
-    const themeToggle = document.getElementById('themeToggle');
-    const toggleIcon = document.getElementById('toggleIcon');
-    themeToggle.addEventListener('click', () => {
-      document.body.classList.toggle('dark');
-      const isDark = document.body.classList.contains('dark');
-      toggleIcon.textContent = isDark ? '🌙' : '☀️';
-      localStorage.setItem('lakhassly_theme', isDark ? 'dark' : 'light');
-    });
-
-    if (localStorage.getItem('lakhassly_theme') === 'dark') {
-      document.body.classList.add('dark');
-      toggleIcon.textContent = '🌙';
-    }
-
-    // Tabs Switching
-    function switchTab(tab) {
-      tabGen.classList.toggle('active', tab === 'gen');
-      tabHist.classList.toggle('active', tab === 'hist');
-      if (tab === 'hist') {
-        generatorView.style.display = 'none';
-        resultView.classList.remove('active');
-        historyView.classList.add('active');
-        renderHistory();
-      } else {
-        historyView.classList.remove('active');
-        generatorView.style.display = 'block';
-        resultView.classList.remove('active');
-      }
-    }
-
-    tabGen.addEventListener('click', () => switchTab('gen'));
-    tabHist.addEventListener('click', () => switchTab('hist'));
-
-    document.getElementById('backToEditBtn').addEventListener('click', () => {
-      resultView.classList.remove('active');
-      generatorView.style.display = 'block';
-    });
-
-    // Dropzone & File Reading
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-
-    dropZone.addEventListener('click', () => fileInput.click());
-    dropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropZone.classList.add('dragover');
-    });
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-    dropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('dragover');
-      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-    });
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files.length) handleFile(e.target.files[0]);
-    });
-
-    async function handleFile(file) {
-      if (!lecTitle.value.trim()) {
-        lecTitle.value = file.name.replace(/\.(pdf|txt)$/i, '');
-      }
-      if (file.name.toLowerCase().endsWith('.txt')) {
-        lecText.value = await file.text();
-        updateCounter();
-        return;
-      }
-      if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
-        wordStat.textContent = 'جاري استخراج النص من ملف الـ PDF...';
-        const buffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-        let text = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          text += content.items.map(it => it.str).join(' ') + '
-';
-        }
-        lecText.value = text.trim();
-        updateCounter();
-      }
-    }
-
-    document.getElementById('clearBtn').addEventListener('click', () => {
-      lecText.value = '';
-      lecTitle.value = '';
-      updateCounter();
-    });
-
-    document.getElementById('sampleBtn').addEventListener('click', () => {
-      lecTitle.value = 'Applied Therapeutics - Hypertension';
-      lecText.value =
-        'Hypertension: defined as persistent elevation of systolic BP >= 130 mmHg or diastolic BP >= 80 mmHg.
-' +
-        'First-line therapy for uncomplicated hypertension includes Thiazide diuretics, ACE inhibitors, ARBs, and Calcium Channel Blockers (CCBs).
-' +
-        'ACE inhibitors (Lisinopril, Enalapril): inhibit angiotensin-converting enzyme and reduce aldosterone secretion.
-' +
-        'Contraindicated in pregnancy due to teratogenicity and in bilateral renal artery stenosis.
-' +
-        'Most common side effect of ACE inhibitors is dry cough due to bradykinin accumulation.
-' +
-        'ARBs (Losartan, Valsartan): block AT1 receptors without increasing bradykinin, so no dry cough occurs.
-' +
-        'Beta-blockers (Metoprolol, Bisoprolol): are NOT first-line unless compelling indications exist such as Heart Failure (HFrEF) or post-MI.
-' +
-        'Lisinopril vs Losartan: Lisinopril causes dry cough and angioedema; Losartan is preferred if ACEi cough develops.';
-      updateCounter();
-      runSummarizer(true);
-    });
-
-    function isEnglish(str) {
+    function isEnglishText(str) {
       const en = (str.match(/[a-zA-Z]/g) || []).length;
-      const ar = (str.match(/[؀-ۿ]/g) || []).length;
+      const ar = (str.match(/[\u0600-\u06FF]/g) || []).length;
       return en > ar;
     }
 
-    function esc(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function highlightKw(sentence) {
-      let out = esc(sentence);
-      keywords.forEach(kw => {
-        const re = new RegExp('(' + kw.replace(/[-\/\^$*+?.()|[\]{}]/g, '\$&') + ')', 'gi');
-        out = out.replace(re, '<span class="kw-mark">$1</span>');
+    function highlightKeywords(sentence) {
+      let safe = escapeHtml(sentence);
+      HIGH_YIELD_KW.forEach(kw => {
+        const re = new RegExp('(' + kw.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + ')', 'gi');
+        safe = safe.replace(re, '<span class="kw-highlight">$1</span>');
       });
-      return out;
+      return safe;
     }
 
-    function runSummarizer(saveToHist = true) {
-      const raw = lecText.value.trim();
-      if (raw.length < 25) {
-        alert('من فضلك أدخل نص المحاضرة أولاً.');
-        return;
-      }
-
-      const mode = focusSelect.value;
-      const limit = parseInt(pointsLimit.value, 10) || 8;
-      const sentences = raw
-        .split(/
-+|(?<=[.!?؟])\s+/)
+    function extractLocalSummary(rawText, mode, limit) {
+      const sentences = rawText
+        .split(/\n+|(?<=[.!?؟])\s+/)
         .map(s => s.trim())
-        .filter(s => s.length >= 18 && s.length <= 360);
+        .filter(s => s.length >= 18 && s.length <= 380);
 
-      const keyArr = [];
-      const defArr = [];
-      const compArr = [];
+      const scoredPoints = [];
+      const definitions = [];
+      const comparisons = [];
 
       sentences.forEach(s => {
         const low = s.toLowerCase();
-        if (/ vs\.? |versus|compared to|whereas|while|بينما|مقارنة|الفرق بين/i.test(s)) {
-          compArr.push(s);
+        if (/\bvs\.?\b|versus|compared to|whereas|while|بينما|مقارنة|الفرق بين/i.test(s)) {
+          comparisons.push(s);
         }
 
-        const dm = s.match(/^([A-Za-z0-9؀-ۿ\s\-\(\)]{2,45})(:|—|-| is defined as | refers to | هو | هي | تعني )(.{12,})$/);
+        const dm = s.match(/^([A-Za-z0-9\u0600-\u06FF\s\-\(\)]{2,50})(:|—|-| is defined as | refers to | هو | هي | تعني )(.{12,})$/);
         if (dm && !s.startsWith('http')) {
-          defArr.push({ term: dm[1].trim(), desc: dm[3].trim(), raw: s });
+          definitions.push({ term: dm[1].trim(), desc: dm[3].trim(), raw: s });
         }
 
         let score = 0;
-        keywords.forEach(kw => {
+        HIGH_YIELD_KW.forEach(kw => {
           if (low.includes(kw)) score += 2;
         });
         if (/\d+(\.\d+)?\s*(mg|mcg|g|ml|mmhg|%|hr|hrs|days)/i.test(s)) score += 2;
@@ -1040,206 +1973,461 @@
         if (mode === 'exam' && score >= 2) score += 2;
 
         if (score >= 2) {
-          keyArr.push({ text: s, score });
+          scoredPoints.push({ text: s, score });
         }
       });
 
-      keyArr.sort((a, b) => b.score - a.score);
-      const finalKeys = (keyArr.length ? keyArr : sentences.map(s => ({ text: s, score: 1 }))).slice(0, limit);
-      const finalDefs = defArr.slice(0, 7);
+      scoredPoints.sort((a, b) => b.score - a.score);
+      const keyPoints = (scoredPoints.length ? scoredPoints : sentences.map(s => ({ text: s, score: 1 }))).slice(0, limit).map(x => x.text);
+      const finalDefs = definitions.slice(0, 7);
 
-      const acronyms = raw.match(/ [A-Z]{2,6}s? /g) || [];
-      const capTerms = raw.match(/ [A-Z][a-z]{4,}(?:\s+[A-Z][a-z]{3,})? /g) || [];
+      const compRows = (comparisons.length ? comparisons.slice(0, 6) : finalDefs.slice(0, 5).map(d => d.term + ': ' + d.desc)).map(r => {
+        const parts = r.split(/:|;|\bvs\.?\b/i);
+        return {
+          aspect: parts[0] ? parts[0].trim() : 'مقارنة',
+          details: parts.slice(1).join(' — ').trim() || r
+        };
+      });
+
+      const acronyms = rawText.match(/\b[A-Z]{2,6}s?\b/g) || [];
+      const capTerms = rawText.match(/\b[A-Z][a-z]{4,}(?:\s+[A-Z][a-z]{3,})?\b/g) || [];
       const stop = new Set(['The', 'This', 'That', 'These', 'Those', 'First', 'Most', 'When', 'While', 'Note', 'Clinical', 'Therapy']);
       const freq = {};
-      [...acronyms, ...capTerms].forEach(t => {
-        if (!stop.has(t)) freq[t] = (freq[t] || 0) + 1;
+      [...acronyms, ...capTerms].forEach(term => {
+        if (!stop.has(term)) freq[term] = (freq[term] || 0) + 1;
       });
-      const topTerms = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const terms = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([term, count]) => ({
+        term,
+        note: `تكرر ${count} مرة`
+      }));
 
-      const titleVal = lecTitle.value.trim() || 'ملخص المحاضرة';
-      document.getElementById('sheetTitle').textContent = titleVal;
-      document.getElementById('sheetMeta').textContent =
-        'حجم النص الأصلي: ' + raw.split(/\s+/).length + ' كلمة • تاريخ التلخيص: ' + new Date().toLocaleDateString('ar-EG');
-
-      const listKey = document.getElementById('listKey');
-      listKey.innerHTML = '';
-      finalKeys.forEach(item => {
-        const li = document.createElement('li');
-        if (isEnglish(item.text)) li.classList.add('en-line');
-        li.innerHTML = highlightKw(item.text);
-        listKey.appendChild(li);
-      });
-      document.getElementById('cKey').textContent = finalKeys.length;
-
-      const listDef = document.getElementById('listDef');
-      listDef.innerHTML = '';
-      if (finalDefs.length) {
-        finalDefs.forEach(d => {
-          const li = document.createElement('li');
-          if (isEnglish(d.raw)) li.classList.add('en-line');
-          li.innerHTML = '<strong>' + esc(d.term) + ':</strong> ' + esc(d.desc);
-          listDef.appendChild(li);
-        });
-      } else {
-        listDef.innerHTML = '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:12px;">لا توجد تعاريف بصيغة مباشرة، تم دمج أهم المعلومات في النقاط الحاسمة.</div>';
-      }
-      document.getElementById('cDef').textContent = finalDefs.length;
-
-      const compBox = document.getElementById('compBox');
-      const rows = compArr.length ? compArr.slice(0, 6) : finalDefs.slice(0, 5).map(d => d.term + ': ' + d.desc);
-      document.getElementById('cComp').textContent = rows.length;
-      if (rows.length) {
-        let tbl = '<table class="comp-table"><thead><tr><th style="width:28%;">العنصر / المحور</th><th>التفاصيل والمقارنة</th></tr></thead><tbody>';
-        rows.forEach(r => {
-          const parts = r.split(/:|;| vs\.? /i);
-          const c1 = parts[0] ? parts[0].trim() : 'مقارنة';
-          const c2 = parts.slice(1).join(' — ').trim() || r;
-          const cls = isEnglish(r) ? ' class="ltr"' : '';
-          tbl += '<tr' + cls + '><td><strong>' + esc(c1) + '</strong></td><td>' + highlightKw(c2) + '</td></tr>';
-        });
-        tbl += '</tbody></table>';
-        compBox.innerHTML = tbl;
-      } else {
-        compBox.innerHTML = '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:12px;">لا توجد مقارنات واضحة في النص.</div>';
-      }
-
-      const termsBox = document.getElementById('termsBox');
-      termsBox.innerHTML = '';
-      document.getElementById('cTerm').textContent = topTerms.length;
-      if (topTerms.length) {
-        topTerms.forEach(([t, cnt]) => {
-          const div = document.createElement('div');
-          div.className = 'term-chip ltr';
-          div.innerHTML = '<strong>' + esc(t) + '</strong><span>تكرر ' + cnt + ' مرة</span>';
-          termsBox.appendChild(div);
-        });
-      } else {
-        termsBox.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">أضف نصاً إنجليزياً لاستخراج المصطلحات.</div>';
-      }
-
-      const autoMnem = topTerms.slice(0, 5).map(t => t[0]).join(', ');
-      if (autoMnem) {
-        document.getElementById('mnemInput').value = autoMnem;
-        buildMnem();
-      }
-
-      if (saveToHist) {
-        saveHistoryItem(titleVal, raw);
-      }
-
-      generatorView.style.display = 'none';
-      historyView.classList.remove('active');
-      resultView.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return { keyPoints, definitions: finalDefs, comparisons: compRows, terms };
     }
 
-    function buildMnem() {
-      const val = document.getElementById('mnemInput').value.trim();
-      const out = document.getElementById('mnemOut');
-      if (!val) return;
-      const items = val.split(/[,،
-]+/).map(s => s.trim()).filter(Boolean);
-      const word = items.map(i => i[0].toUpperCase()).join(' - ');
-      const detail = items.map(i => i[0].toUpperCase() + ' (' + i + ')').join(' | ');
-      out.innerHTML = '<div style="font-size:17px; color:var(--purple); margin-bottom:4px;">الكلمة المفتاحية: ' + esc(word) + '</div><div style="font-size:12.5px;">' + esc(detail) + '</div>';
-    }
+    async function summarizeWithGemini(rawText, mode, limit, sumLang, depth, apiKey) {
+      const langRule = sumLang === 'ar_en'
+        ? 'Write clear Arabic explanations while strictly preserving all English scientific, pharmacological, and medical terms in English.'
+        : 'Match the primary language of the lecture text.';
 
-    // LocalStorage History
-    function getHistory() {
+      const prompt = `You are an expert university professor creating a high-yield study cheat sheet from the lecture text.
+Rules:
+1. Extract up to ${limit} most high-yield exam points (focus mode: ${mode}, style: ${depth}).
+2. Extract key definitions (term + concise explanation).
+3. Extract important comparisons/differences as structured rows (aspect + details).
+4. Extract key medical/scientific terms and acronyms with a brief 3-6 word meaning.
+5. ${langRule}
+6. Return ONLY a valid JSON object matching this exact schema:
+{
+  "keyPoints": ["point 1", "point 2"],
+  "definitions": [{"term": "Term", "desc": "Definition"}],
+  "comparisons": [{"aspect": "Item A vs Item B", "details": "Key difference"}],
+  "terms": [{"term": "Acronym/Term", "note": "Short meaning"}]
+}
+
+Lecture Text:
+${rawText.slice(0, 18000)}`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 22000);
+
       try {
-        return JSON.parse(localStorage.getItem('lakhassly_history') || '[]');
-      } catch (e) {
-        return [];
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.35
+            }
+          })
+        });
+
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+
+        const data = await res.json();
+        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Empty response');
+
+        const parsed = JSON.parse(rawJson);
+        if (!parsed || !Array.isArray(parsed.keyPoints) || !parsed.keyPoints.length) throw new Error('Invalid schema');
+
+        return {
+          keyPoints: parsed.keyPoints.map(String),
+          definitions: Array.isArray(parsed.definitions) ? parsed.definitions.map(d => ({ term: String(d.term || ''), desc: String(d.desc || '') })) : [],
+          comparisons: Array.isArray(parsed.comparisons) ? parsed.comparisons.map(c => ({ aspect: String(c.aspect || ''), details: String(c.details || '') })) : [],
+          terms: Array.isArray(parsed.terms) ? parsed.terms.map(tm => ({ term: String(tm.term || ''), note: String(tm.note || '') })) : []
+        };
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
-    function updateHistBadge() {
-      document.getElementById('histCount').textContent = getHistory().length;
-    }
-
-    function saveHistoryItem(title, text) {
-      const list = getHistory();
-      list.unshift({
-        id: Date.now(),
-        title,
-        text,
-        date: new Date().toLocaleDateString('ar-EG')
+    function switchView(viewName) {
+      ['viewGenerator', 'viewSummary', 'viewHistory'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
       });
-      localStorage.setItem('lakhassly_history', JSON.stringify(list.slice(0, 15)));
-      updateHistBadge();
+      document.getElementById('exportSheetPngTopBtn').style.display = (viewName === 'summary') ? 'inline-flex' : 'none';
+
+      if (viewName === 'generator') document.getElementById('viewGenerator').style.display = 'block';
+      if (viewName === 'summary') document.getElementById('viewSummary').style.display = 'block';
+      if (viewName === 'history') {
+        renderHistoryList();
+        document.getElementById('viewHistory').style.display = 'block';
+      }
     }
 
-    function renderHistory() {
-      const list = getHistory();
-      const box = document.getElementById('historyList');
-      if (!list.length) {
-        box.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">لا توجد ملخصات محفوظة بعد.</p>';
+    async function startLectureSummary(saveHist = true) {
+      const text = document.getElementById('lectureTextInput').value.trim();
+      const title = document.getElementById('sumTitleInput').value.trim() || 'ملخص محاضرة';
+      const mode = document.getElementById('focusModeSelect').value;
+      const limit = parseInt(document.getElementById('pointsCountSelect').value, 10) || 8;
+      const sumLang = document.getElementById('sumLangSelect').value;
+      const apiKey = (document.getElementById('geminiApiKeyInput')?.value || prefs.geminiKey || '').trim();
+      const depth = document.getElementById('aiDepthSelect')?.value || prefs.aiDepth || 'highyield';
+
+      if (text.length < 30) {
+        alert(t('alertShortText'));
         return;
       }
-      box.innerHTML = '';
-      list.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'history-item';
-        row.innerHTML =
-          '<div><strong>' + esc(item.title) + '</strong><div style="font-size:12px; color:var(--text-muted);">' + esc(item.date) + '</div></div>' +
-          '<button class="btn btn-purple" type="button">فتح الملخص</button>';
-        row.querySelector('button').addEventListener('click', () => {
-          lecTitle.value = item.title;
-          lecText.value = item.text;
-          updateCounter();
-          tabGen.classList.add('active');
-          tabHist.classList.remove('active');
-          runSummarizer(false);
+
+      const startBtn = document.getElementById('generateStartBtn');
+      const origHtml = startBtn.innerHTML;
+      let summaryData = null;
+      let engineUsed = 'local';
+
+      if (apiKey && navigator.onLine) {
+        try {
+          startBtn.disabled = true;
+          startBtn.innerHTML = t('generatingAiBtn');
+          summaryData = await summarizeWithGemini(text, mode, limit, sumLang, depth, apiKey);
+          engineUsed = 'gemini';
+        } catch (err) {
+          console.warn('Gemini AI failed or offline, falling back to Smart Local Engine:', err);
+          summaryData = null;
+        } finally {
+          startBtn.disabled = false;
+          startBtn.innerHTML = origHtml;
+        }
+      }
+
+      if (!summaryData) {
+        summaryData = extractLocalSummary(text, mode, limit);
+        engineUsed = 'local';
+      }
+
+      renderSummarySheet(title, text, summaryData, engineUsed);
+
+      if (saveHist) {
+        const wordCount = text.split(/\s+/).length;
+        appData.history.unshift({
+          id: 'sum_' + Date.now(),
+          title,
+          text,
+          words: wordCount,
+          date: new Date().toLocaleDateString()
         });
-        box.appendChild(row);
+        if (appData.history.length > 30) appData.history.pop();
+        saveData();
+        updateDashboardStats();
+      }
+
+      switchView('summary');
+      showToast(t('summaryReadyToast'));
+    }
+
+    function renderSummarySheet(title, rawText, data, engineUsed) {
+      document.getElementById('activeEnginePill').textContent =
+        engineUsed === 'gemini' ? t('engineGeminiBadge') : t('engineLocalBadge');
+
+      const origWords = rawText.split(/\s+/).length;
+      document.getElementById('sheetTitleText').textContent = title;
+      document.getElementById('sheetMetaText').textContent =
+        `${origWords} كلمة أصلية • ${new Date().toLocaleDateString()}`;
+
+      const keyList = document.getElementById('keyPointsContainer');
+      keyList.innerHTML = '';
+      data.keyPoints.forEach(pt => {
+        const li = document.createElement('li');
+        if (isEnglishText(pt)) li.classList.add('en-item');
+        li.innerHTML = highlightKeywords(pt);
+        keyList.appendChild(li);
+      });
+      document.getElementById('keyCountPill').textContent = data.keyPoints.length;
+
+      const defList = document.getElementById('defsContainer');
+      defList.innerHTML = '';
+      if (data.definitions.length) {
+        data.definitions.forEach(d => {
+          const li = document.createElement('li');
+          if (isEnglishText(d.term + ' ' + d.desc)) li.classList.add('en-item');
+          li.innerHTML = `<strong>${escapeHtml(d.term)}:</strong> ${escapeHtml(d.desc)}`;
+          defList.appendChild(li);
+        });
+      } else {
+        defList.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.88rem; padding:10px;">تم دمج المفاهيم الأساسية في كارت النقاط الحاسمة أعلاه.</div>';
+      }
+      document.getElementById('defCountPill').textContent = data.definitions.length;
+
+      const compBox = document.getElementById('compTableContainer');
+      document.getElementById('compCountPill').textContent = data.comparisons.length;
+      if (data.comparisons.length) {
+        let html = '<table class="comp-table"><thead><tr><th style="width:30%;">العنصر / المحور</th><th>التفاصيل والمقارنة</th></tr></thead><tbody>';
+        data.comparisons.forEach(c => {
+          const cls = isEnglishText(c.aspect + ' ' + c.details) ? ' class="ltr"' : '';
+          html += `<tr${cls}><td><strong>${escapeHtml(c.aspect)}</strong></td><td>${highlightKeywords(c.details)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        compBox.innerHTML = html;
+      } else {
+        compBox.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.88rem; padding:10px;">لا توجد مقارنات مباشرة في النص.</div>';
+      }
+
+      const termsGrid = document.getElementById('termsGridContainer');
+      termsGrid.innerHTML = '';
+      document.getElementById('termCountPill').textContent = data.terms.length;
+      if (data.terms.length) {
+        data.terms.forEach(tm => {
+          const div = document.createElement('div');
+          div.className = 'term-card ltr';
+          div.innerHTML = `<strong>${escapeHtml(tm.term)}</strong><span>${escapeHtml(tm.note)}</span>`;
+          termsGrid.appendChild(div);
+        });
+      } else {
+        termsGrid.innerHTML = '<div style="color:var(--text-muted); font-size:0.88rem;">أضف نصاً يحتوي على مصطلحات إنجليزية لاستخراجها تلقائياً.</div>';
+      }
+
+      const autoMnem = data.terms.slice(0, 5).map(x => x.term).join(', ');
+      if (autoMnem) {
+        document.getElementById('mnemonicInput').value = autoMnem;
+        buildMnemonic();
+      }
+    }
+
+    function buildMnemonic() {
+      const val = document.getElementById('mnemonicInput').value.trim();
+      const out = document.getElementById('mnemonicOutput');
+      if (!val) return;
+      const items = val.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
+      const word = items.map(i => i[0].toUpperCase()).join(' - ');
+      const detail = items.map(i => `${i[0].toUpperCase()} (${i})`).join(' | ');
+      out.innerHTML = `<div style="font-size:1.05rem; font-weight:700; color:var(--brown-main); margin-bottom:4px;">الكلمة المفتاحية: ${escapeHtml(word)}</div><div style="font-size:0.85rem;">${escapeHtml(detail)}</div>`;
+    }
+
+    function copySummaryText() {
+      const title = document.getElementById('sheetTitleText').textContent;
+      const pts = Array.from(document.querySelectorAll('#keyPointsContainer li')).map(li => '• ' + li.textContent).join('\n');
+      const defs = Array.from(document.querySelectorAll('#defsContainer li')).map(li => '- ' + li.textContent).join('\n');
+      const full = `${title}\n\nأهم النقاط:\n${pts}${defs ? '\n\nالتعاريف:\n' + defs : ''}\n\nLakhassly — Created by Abu Bakr ElShaar`;
+      navigator.clipboard.writeText(full);
+      const btn = document.getElementById('copySummaryBtn');
+      const old = btn.innerHTML;
+      btn.textContent = '✓ تم النسخ';
+      setTimeout(() => { btn.innerHTML = old; }, 1600);
+    }
+
+    async function exportSummarySheetPNG() {
+      if (!window.html2canvas) return;
+      const area = document.getElementById('captureSheetArea');
+      const canvas = await html2canvas(area, { scale: 2, useCORS: true });
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lakhassly-sheet-${Date.now()}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
       });
     }
 
-    document.getElementById('clearHistBtn').addEventListener('click', () => {
-      localStorage.removeItem('lakhassly_history');
-      updateHistBadge();
-      renderHistory();
-    });
+    function updateDashboardStats() {
+      const hist = appData.history || [];
+      const count = hist.length;
+      const words = hist.reduce((acc, item) => acc + (item.words || 0), 0);
+      document.getElementById('totalSummariesDisplay').textContent = t('summariesCountText', count);
+      document.getElementById('totalWordsSavedDisplay').textContent = t('wordsSavedText', words);
+    }
 
-    document.getElementById('summarizeBtn').addEventListener('click', () => runSummarizer(true));
-    document.getElementById('mnemBtn').addEventListener('click', buildMnem);
-    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    function renderHistoryList() {
+      const container = document.getElementById('historyListContainer');
+      const hist = appData.history || [];
+      if (!hist.length) {
+        container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">${t('noHistoryText')}</p>`;
+        return;
+      }
+      container.innerHTML = '';
+      hist.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `
+          <div>
+            <div style="font-weight:700; font-size:1rem;">${escapeHtml(item.title)}</div>
+            <div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(item.date)} • ${item.words || 0} كلمة</div>
+          </div>
+          <button class="btn-nav primary" type="button">فتح الملخص</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          document.getElementById('sumTitleInput').value = item.title;
+          document.getElementById('lectureTextInput').value = item.text;
+          startLectureSummary(false);
+        });
+        container.appendChild(card);
+      });
+    }
 
-    document.getElementById('savePngBtn').addEventListener('click', async () => {
-      if (!window.html2canvas) return;
-      const btn = document.getElementById('savePngBtn');
-      btn.textContent = 'جاري التصدير...';
-      const canvas = await html2canvas(document.getElementById('captureArea'), { scale: 2, useCORS: true });
+    function clearSummaryHistory() {
+      if (!confirm('هل تريد مسح سجل الملخصات بالكامل؟')) return;
+      appData.history = [];
+      saveData();
+      updateDashboardStats();
+      renderHistoryList();
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.download = (lecTitle.value.trim() || 'Lakhassly-Sheet') + '.png';
-      a.href = canvas.toDataURL('image/png');
+      a.href = url;
+      a.download = `lakhassly-backup-${new Date().toISOString().split('T')[0]}.json`;
       a.click();
-      btn.textContent = 'حفظ كصورة (PNG)';
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.history)) {
+            appData = parsed;
+            saveData();
+            updateDashboardStats();
+            alert('تم استعادة النسخة الاحتياطية بنجاح!');
+          }
+        } catch (err) {
+          alert('ملف النسخة الاحتياطية غير صالح.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function playFanfare() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.52);
+        });
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('celebrationToast');
+      document.getElementById('celebrationToastText').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    let tourSteps = [];
+    let tourIdx = 0;
+
+    function isReturningUser() {
+      return !!(
+        (appData.history && appData.history.length > 0) ||
+        localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem(PREFS_KEY)
+      );
+    }
+
+    function startOnboardingTour(force = false) {
+      if (!force) {
+        if (localStorage.getItem(TOUR_KEY) === '1') return;
+        if (isReturningUser()) {
+          localStorage.setItem(TOUR_KEY, '1');
+          return;
+        }
+      }
+      switchView('generator');
+      tourSteps = t('tourSteps').filter(s => {
+        const el = document.querySelector(s.target);
+        return el && el.offsetParent !== null;
+      });
+      if (!tourSteps.length) return;
+      tourIdx = 0;
+      document.getElementById('tourOverlay').classList.add('active');
+      renderTourStep();
+    }
+
+    function renderTourStep() {
+      const step = tourSteps[tourIdx];
+      if (!step) return endOnboardingTour();
+      const el = document.querySelector(step.target);
+      if (!el) return endOnboardingTour();
+
+      el.scrollIntoView({ behavior: 'auto', block: 'center' });
+      requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const pad = 6;
+        const spot = document.getElementById('tourSpotlight');
+        spot.style.top = (rect.top - pad) + 'px';
+        spot.style.left = (rect.left - pad) + 'px';
+        spot.style.width = (rect.width + pad * 2) + 'px';
+        spot.style.height = (rect.height + pad * 2) + 'px';
+
+        document.getElementById('tourStepBadge').textContent = `${tourIdx + 1} / ${tourSteps.length}`;
+        document.getElementById('tourTitle').textContent = step.title;
+        document.getElementById('tourDesc').textContent = step.desc;
+        document.getElementById('tourSkipBtn').textContent = t('tourSkip');
+        document.getElementById('tourPrevBtn').textContent = t('tourPrev');
+        document.getElementById('tourPrevBtn').disabled = (tourIdx === 0);
+        document.getElementById('tourNextBtn').textContent = (tourIdx === tourSteps.length - 1) ? t('tourDone') : t('tourNext');
+
+        const pop = document.getElementById('tourPopover');
+        const popRect = pop.getBoundingClientRect();
+        let top = rect.bottom + 14;
+        if (top + popRect.height > window.innerHeight - 14) {
+          top = Math.max(14, rect.top - popRect.height - 14);
+        }
+        let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+        left = Math.max(14, Math.min(window.innerWidth - popRect.width - 14, left));
+        pop.style.top = top + 'px';
+        pop.style.left = left + 'px';
+      });
+    }
+
+    function nextTourStep() {
+      if (tourIdx < tourSteps.length - 1) { tourIdx++; renderTourStep(); }
+      else endOnboardingTour();
+    }
+
+    function prevTourStep() {
+      if (tourIdx > 0) { tourIdx--; renderTourStep(); }
+    }
+
+    function endOnboardingTour() {
+      document.getElementById('tourOverlay').classList.remove('active');
+      localStorage.setItem(TOUR_KEY, '1');
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('tourOverlay').classList.contains('active')) renderTourStep();
     });
 
-    document.getElementById('copyBtn').addEventListener('click', () => {
-      const title = document.getElementById('sheetTitle').textContent;
-      const keys = Array.from(document.querySelectorAll('#listKey li')).map(li => '• ' + li.textContent).join('
-');
-      const defs = Array.from(document.querySelectorAll('#listDef li')).map(li => '- ' + li.textContent).join('
-');
-      const out = title + '
-
-أهم النقاط:
-' + keys + (defs ? '
-
-التعاريف:
-' + defs : '') + '
-
-— لخّصلي | د/ أبوبكر ممدوح';
-      navigator.clipboard.writeText(out);
-      const btn = document.getElementById('copyBtn');
-      btn.textContent = 'تم النسخ!';
-      setTimeout(() => { btn.textContent = 'نسخ الملخص'; }, 1800);
-    });
-
-    updateHistBadge();
+    setTimeout(() => startOnboardingTour(false), 1200);
+    applyPreferences();
   </script>
 </body>
 </html>
