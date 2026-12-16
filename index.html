@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>زتونة | Zatonah - ملخص المحاضرات الذكي</title>
+  <title>لخّصلي | Lakhassly - ملخص المحاضرات الذكي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -496,9 +496,9 @@
   <header>
     <div class="nav-wrap">
       <div class="brand">
-        <div class="logo-badge">ز</div>
+        <div class="logo-badge">ل</div>
         <div>
-          <h1>زتونة | Zatonah</h1>
+          <h1>لخّصلي | Lakhassly</h1>
           <span>محول المحاضرات لورقة مراجعة ذكية (Offline 100%)</span>
         </div>
       </div>
@@ -533,7 +533,7 @@
 
       <div class="action-bar">
         <span class="stats-pill" id="wordCounter">0 كلمة | جاهز للاستخراج</span>
-        <button class="btn btn-primary" id="generateBtn" type="button">استخرج الزتونة الآن</button>
+        <button class="btn btn-primary" id="generateBtn" type="button">لخّصلي المحاضرة الآن</button>
       </div>
     </section>
 
@@ -550,7 +550,7 @@
       <div class="sheet-banner">
         <div>
           <h3 id="outTitle">ملخص المحاضرة</h3>
-          <p id="outMeta">تم الاستخراج الذكي بواسطة زتونة • Zatonah</p>
+          <p id="outMeta">تم الاستخراج الذكي بواسطة لخّصلي • Lakhassly</p>
         </div>
         <span class="badge-tag" id="outBadge">High-Yield Cheat Sheet</span>
       </div>
@@ -779,7 +779,7 @@
         .slice(0, 10);
 
       document.getElementById('outTitle').textContent = lectureTitle.value.trim() || 'ملخص المحاضرة السريع';
-      document.getElementById('outMeta').textContent = 'عدد الكلمات الأصلية: ' + raw.split(/\s+/).length + ' • تم الاستخراج محلياً بواسطة زتونة';
+      document.getElementById('outMeta').textContent = 'عدد الكلمات الأصلية: ' + raw.split(/\s+/).length + ' • تم الاستخراج محلياً بواسطة لخّصلي';
 
       const keyList = document.getElementById('keyPointsList');
       keyList.innerHTML = '';
@@ -875,7 +875,7 @@
       btn.textContent = 'جاري تجهيز الصورة...';
       const canvas = await html2canvas(cheatSheetCapture, { scale: 2, useCORS: true });
       const link = document.createElement('a');
-      link.download = (lectureTitle.value.trim() || 'Zatonah-Summary') + '.png';
+      link.download = (lectureTitle.value.trim() || 'Lakhassly-Summary') + '.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
       btn.textContent = 'تحميل كصورة (PNG)';
