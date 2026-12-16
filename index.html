@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>زتونة | Zatonah - ملخص المحاضرات الذكي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-soft: #fcfaf7;
+      --primary: #5b3cc4;
+      --primary-dark: #43289e;
+      --accent: #f4b400;
+      --accent-soft: #fff8e1;
+      --text: #1f1b2e;
+      --muted: #68627a;
+      --border: #e5dfd5;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 12px 30px rgba(31, 27, 46, 0.08);
+    }
+
+    body.dark {
+      --bg: #13111c;
+      --surface: #1d1a2b;
+      --surface-soft: #252136;
+      --primary: #8b6ff7;
+      --primary-dark: #a48dff;
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.12);
+      --text: #f3f1f8;
+      --muted: #a8a2bd;
+      --border: #312c47;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.25s ease, color 0.25s ease;
+      padding-bottom: 50px;
+    }
+
+    .ltr {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 14px 20px;
+    }
+
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #7c5dfa);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 6px 16px rgba(91, 60, 196, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #1f1b2e;
+    }
+
+    .btn-ghost {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 26px auto;
+      padding: 0 18px;
+    }
+
+    .input-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .panel-top h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .file-label {
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stats-pill {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .sheet-header-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sheet-header-bar.active {
+      display: flex;
+    }
+
+    .export-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #cheatSheetCapture {
+      display: none;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 20px;
+    }
+
+    #cheatSheetCapture.active {
+      display: block;
+    }
+
+    .sheet-banner {
+      background: linear-gradient(135deg, var(--primary), #3a238a);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .sheet-banner h3 {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .sheet-banner p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .badge-tag {
+      background: var(--accent);
+      color: #1f1b2e;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 850px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-full {
+      grid-column: 1 / -1;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .card-title h4 {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-count {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: var(--primary);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .bullet-list li.ltr-item {
+      border-right: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      direction: ltr;
+      text-align: left;
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    }
+
+    .highlight-kw {
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .terms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .term-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .term-box strong {
+      display: block;
+      color: var(--primary);
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .term-box span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: start;
+    }
+
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: var(--surface-soft);
+    }
+
+    .mnemonic-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mnemonic-result {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 13.5px;
+      text-align: center;
+      padding: 14px;
+    }
+
+    @media print {
+      header, .input-panel, .sheet-header-bar, .mnemonic-box, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        padding: 0;
+      }
+      #cheatSheetCapture {
+        display: block !important;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="logo-badge">ز</div>
+        <div>
+          <h1>زتونة | Zatonah</h1>
+          <span>محول المحاضرات لورقة مراجعة ذكية (Offline 100%)</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost" id="sampleBtn" type="button">تجربة بمثال صيدلي</button>
+        <button class="btn btn-ghost" id="themeBtn" type="button">الوضع الليلي</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="input-panel">
+      <div class="panel-top">
+        <h2>1. حط نص المحاضرة أو ارفع ملف PDF</h2>
+        <label class="file-label" for="pdfUpload">
+          <span>رفع ملف PDF أو TXT</span>
+          <input type="file" id="pdfUpload" accept=".pdf,.txt" hidden />
+        </label>
+      </div>
+
+      <div class="controls-row">
+        <input type="text" id="lectureTitle" placeholder="عنوان المحاضرة أو المادة (مثال: Clinical Pharmacy - Hypertension)" />
+        <select id="focusMode">
+          <option value="all">تلخيص شامل (كل الكروت)</option>
+          <option value="clinical">تركيز إكلينيكي (أدوية، جرعات، موانع)</option>
+          <option value="defs">تركيز تعاريف ومصطلحات</option>
+        </select>
+        <button class="btn btn-ghost" id="clearBtn" type="button">مسح</button>
+      </div>
+
+      <textarea id="lectureInput" placeholder="انسخ نص المحاضرة هنا (عربي أو إنجليزي)... الأداة بتشتغل محلياً بدون نت وبتطلعلك أهم النقاط، المقارنات، والمصطلحات تلقائياً."></textarea>
+
+      <div class="action-bar">
+        <span class="stats-pill" id="wordCounter">0 كلمة | جاهز للاستخراج</span>
+        <button class="btn btn-primary" id="generateBtn" type="button">استخرج الزتونة الآن</button>
+      </div>
+    </section>
+
+    <div class="sheet-header-bar" id="sheetActions">
+      <h3 style="font-size:17px; font-weight:800;">ورقة المراجعة جاهزة للمذاكرة أو الحفظ:</h3>
+      <div class="export-group">
+        <button class="btn btn-accent" id="downloadPngBtn" type="button">تحميل كصورة (PNG)</button>
+        <button class="btn btn-primary" id="printPdfBtn" type="button">حفظ كـ PDF / طباعة</button>
+        <button class="btn btn-ghost" id="copySummaryBtn" type="button">نسخ الملخص نصياً</button>
+      </div>
+    </div>
+
+    <section id="cheatSheetCapture">
+      <div class="sheet-banner">
+        <div>
+          <h3 id="outTitle">ملخص المحاضرة</h3>
+          <p id="outMeta">تم الاستخراج الذكي بواسطة زتونة • Zatonah</p>
+        </div>
+        <span class="badge-tag" id="outBadge">High-Yield Cheat Sheet</span>
+      </div>
+
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-title">
+            <h4>أهم النقاط الحاسمة (High-Yield)</h4>
+            <span class="card-count" id="keyCount">0</span>
+          </div>
+          <ul class="bullet-list" id="keyPointsList"></ul>
+        </article>
+
+        <article class="card">
+          <div class="card-title">
+            <h4>التعاريف والمفاهيم الأساسية</h4>
+            <span class="card-count" id="defCount">0</span>
+          </div>
+          <ul class="bullet-list" id="defsList"></ul>
+        </article>
+
+        <article class="card card-full" id="tableCard">
+          <div class="card-title">
+            <h4>جدول المقارنات والنقاط المنظمة</h4>
+            <span class="card-count" id="tableCount">0</span>
+          </div>
+          <div id="tableContainer"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-title">
+            <h4>المصطلحات والمختصرات الطبية</h4>
+            <span class="card-count" id="termCount">0</span>
+          </div>
+          <div class="terms-grid" id="termsContainer"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-title">
+            <h4>صانع حيل الحفظ (Mnemonic Maker)</h4>
+            <span class="card-count">تفاعلي</span>
+          </div>
+          <p style="font-size:13px; color:var(--muted);">اكتب أسماء الأدوية أو الأعراض مفصولة بفاصلة لتجميع أول حروفها:</p>
+          <div class="mnemonic-box no-print">
+            <input type="text" id="mnemonicInput" placeholder="مثال: Atenolol, Bisoprolol, Carvedilol, Metoprolol" />
+            <button class="btn btn-primary" id="makeMnemonicBtn" type="button">اجمع</button>
+          </div>
+          <div class="mnemonic-result" id="mnemonicOutput">الحروف المجمعة هتظهر هنا لتسهيل الحفظ في اللجنة.</div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const lectureInput = document.getElementById('lectureInput');
+    const lectureTitle = document.getElementById('lectureTitle');
+    const focusMode = document.getElementById('focusMode');
+    const wordCounter = document.getElementById('wordCounter');
+    const cheatSheetCapture = document.getElementById('cheatSheetCapture');
+    const sheetActions = document.getElementById('sheetActions');
+
+    const highYieldKeywords = [
+      'first-line', 'first line', 'gold standard', 'drug of choice', 'contraindicated',
+      'contraindication', 'black box', 'warning', 'most common', 'side effect',
+      'adverse', 'mechanism', 'moa', 'dose', 'dosage', 'toxicity', 'antidote',
+      'treatment', 'therapy', 'diagnosis', 'monitor', 'avoid', 'important',
+      'note', 'key', 'except', 'must', 'always', 'never', 'inhibitor', 'agonist',
+      'antagonist', 'receptor', 'الأول', 'علاج', 'موانع', 'أهم', 'جرعة', 'الآثار الجانبية',
+      'يمنع', 'القاعدة', 'تشخيص', 'آلية', 'ملاحظة', 'هام'
+    ];
+
+    function updateWordCount() {
+      const text = lectureInput.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      wordCounter.textContent = words + ' كلمة | ' + (words > 20 ? 'جاهز للاستخراج' : 'أضف نص أطول لدقة أعلى');
+    }
+
+    lectureInput.addEventListener('input', updateWordCount);
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('themeBtn').textContent = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      lectureInput.value = '';
+      lectureTitle.value = '';
+      cheatSheetCapture.classList.remove('active');
+      sheetActions.classList.remove('active');
+      updateWordCount();
+    });
+
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      lectureTitle.value = 'Applied Therapeutics - Hypertension Management';
+      lectureInput.value =
+        'Hypertension: defined as persistent elevation of systolic BP >= 130 mmHg or diastolic BP >= 80 mmHg.\n' +
+        'First-line therapy for uncomplicated hypertension includes Thiazide diuretics, ACE inhibitors, ARBs, and Calcium Channel Blockers (CCBs).\n' +
+        'ACE inhibitors (Lisinopril, Enalapril): inhibit angiotensin-converting enzyme and reduce aldosterone secretion.\n' +
+        'Contraindicated in pregnancy due to teratogenicity and in bilateral renal artery stenosis.\n' +
+        'Most common side effect of ACE inhibitors is dry cough due to bradykinin accumulation.\n' +
+        'ARBs (Losartan, Valsartan): block AT1 receptors without increasing bradykinin, so no dry cough occurs.\n' +
+        'Beta-blockers (Metoprolol, Bisoprolol): are NOT first-line unless compelling indications exist such as Heart Failure (HFrEF) or post-MI.\n' +
+        'Lisinopril vs Losartan: Lisinopril causes dry cough and angioedema; Losartan is preferred if ACEi cough develops.';
+      updateWordCount();
+      extractCheatSheet();
+    });
+
+    document.getElementById('pdfUpload').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!lectureTitle.value.trim()) {
+        lectureTitle.value = file.name.replace(/\.(pdf|txt)$/i, '');
+      }
+      if (file.name.toLowerCase().endsWith('.txt')) {
+        const text = await file.text();
+        lectureInput.value = text;
+        updateWordCount();
+        return;
+      }
+      if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
+        wordCounter.textContent = 'جاري قراءة ملف الـ PDF...';
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        let fullText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const strings = content.items.map(item => item.str);
+          fullText += strings.join(' ') + '\n';
+        }
+        lectureInput.value = fullText.trim();
+        updateWordCount();
+      }
+    });
+
+    function isEnglishText(str) {
+      const en = (str.match(/[a-zA-Z]/g) || []).length;
+      const ar = (str.match(/[\u0600-\u06FF]/g) || []).length;
+      return en > ar;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightKeywords(sentence) {
+      let safe = escapeHtml(sentence);
+      highYieldKeywords.forEach(kw => {
+        const regex = new RegExp('(' + kw.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + ')', 'gi');
+        safe = safe.replace(regex, '<span class="highlight-kw">$1</span>');
+      });
+      return safe;
+    }
+
+    function extractCheatSheet() {
+      const raw = lectureInput.value.trim();
+      if (raw.length < 25) {
+        alert('من فضلك أضف نص المحاضرة الأول (على الأقل سطرين).');
+        return;
+      }
+
+      const mode = focusMode.value;
+      const sentences = raw
+        .split(/\n+|(?<=[.!?؟])\s+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 18 && s.length <= 360);
+
+      const keyPoints = [];
+      const definitions = [];
+      const comparisons = [];
+
+      sentences.forEach(s => {
+        const lower = s.toLowerCase();
+
+        if (/\bvs\.?\b|versus|compared to|whereas|while|بينما|مقارنة|الفرق بين/i.test(s)) {
+          comparisons.push(s);
+        }
+
+        const defMatch = s.match(/^([A-Za-z0-9\u0600-\u06FF\s\-\(\)]{2,45})(:|—|-| is defined as | refers to | هو | هي | تعني )(.{12,})$/);
+        if (defMatch && !s.startsWith('http')) {
+          definitions.push({
+            term: defMatch[1].trim(),
+            desc: defMatch[3].trim(),
+            raw: s
+          });
+        }
+
+        let score = 0;
+        highYieldKeywords.forEach(kw => {
+          if (lower.includes(kw)) score += 2;
+        });
+        if (/\d+(\.\d+)?\s*(mg|mcg|g|ml|mmhg|%|hr|hrs|days)/i.test(s)) score += 2;
+        if (mode === 'clinical' && /(dose|contraindicated|side effect|first-line|therapy|treatment|mg|toxicity)/i.test(s)) score += 3;
+        if (mode === 'defs' && defMatch) score += 2;
+
+        if (score >= 2) {
+          keyPoints.push({ text: s, score });
+        }
+      });
+
+      keyPoints.sort((a, b) => b.score - a.score);
+      const finalKeys = (keyPoints.length ? keyPoints : sentences.map(s => ({ text: s, score: 1 }))).slice(0, 8);
+      const finalDefs = definitions.slice(0, 7);
+
+      const acronymMatches = raw.match(/\b[A-Z]{2,6}s?\b/g) || [];
+      const capTerms = raw.match(/\b[A-Z][a-z]{4,}(?:\s+[A-Z][a-z]{3,})?\b/g) || [];
+      const stopWords = new Set(['The', 'This', 'That', 'These', 'Those', 'First', 'Most', 'When', 'While', 'Note', 'Clinical', 'Therapy']);
+      const termFreq = {};
+
+      [...acronymMatches, ...capTerms].forEach(t => {
+        if (!stopWords.has(t)) {
+          termFreq[t] = (termFreq[t] || 0) + 1;
+        }
+      });
+
+      const topTerms = Object.entries(termFreq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+
+      document.getElementById('outTitle').textContent = lectureTitle.value.trim() || 'ملخص المحاضرة السريع';
+      document.getElementById('outMeta').textContent = 'عدد الكلمات الأصلية: ' + raw.split(/\s+/).length + ' • تم الاستخراج محلياً بواسطة زتونة';
+
+      const keyList = document.getElementById('keyPointsList');
+      keyList.innerHTML = '';
+      finalKeys.forEach(item => {
+        const li = document.createElement('li');
+        if (isEnglishText(item.text)) li.classList.add('ltr-item');
+        li.innerHTML = highlightKeywords(item.text);
+        keyList.appendChild(li);
+      });
+      document.getElementById('keyCount').textContent = finalKeys.length;
+
+      const defsList = document.getElementById('defsList');
+      defsList.innerHTML = '';
+      if (finalDefs.length) {
+        finalDefs.forEach(d => {
+          const li = document.createElement('li');
+          if (isEnglishText(d.raw)) li.classList.add('ltr-item');
+          li.innerHTML = '<strong>' + escapeHtml(d.term) + ':</strong> ' + escapeHtml(d.desc);
+          defsList.appendChild(li);
+        });
+      } else {
+        defsList.innerHTML = '<div class="empty-note">لم يتم رصد تعاريف بصيغة مباشرة (اسم: شرح)، تم دمج أهم الجمل في كارت الخلاصة.</div>';
+      }
+      document.getElementById('defCount').textContent = finalDefs.length;
+
+      const tableContainer = document.getElementById('tableContainer');
+      const rowsData = comparisons.length ? comparisons.slice(0, 6) : finalDefs.slice(0, 5).map(d => d.term + ': ' + d.desc);
+      document.getElementById('tableCount').textContent = rowsData.length;
+
+      if (rowsData.length) {
+        let html = '<table><thead><tr><th style="width:28%;">العنصر / المحور</th><th>التفاصيل والمقارنة</th></tr></thead><tbody>';
+        rowsData.forEach(row => {
+          const parts = row.split(/:|;|\bvs\.?\b/i);
+          const col1 = parts[0] ? parts[0].trim() : 'نقطة مقارنة';
+          const col2 = parts.slice(1).join(' — ').trim() || row;
+          const dirClass = isEnglishText(row) ? ' class="ltr"' : '';
+          html += '<tr' + dirClass + '><td><strong>' + escapeHtml(col1) + '</strong></td><td>' + highlightKeywords(col2) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        tableContainer.innerHTML = html;
+      } else {
+        tableContainer.innerHTML = '<div class="empty-note">لا توجد جمل مقارنة واضحة في النص.</div>';
+      }
+
+      const termsContainer = document.getElementById('termsContainer');
+      termsContainer.innerHTML = '';
+      document.getElementById('termCount').textContent = topTerms.length;
+      if (topTerms.length) {
+        topTerms.forEach(([term, count]) => {
+          const div = document.createElement('div');
+          div.className = 'term-box ltr';
+          div.innerHTML = '<strong>' + escapeHtml(term) + '</strong><span>تكرر ' + count + ' مرة في المحاضرة</span>';
+          termsContainer.appendChild(div);
+        });
+      } else {
+        termsContainer.innerHTML = '<div class="empty-note">أضف نصاً باللغة الإنجليزية لاستخراج المصطلحات والمختصرات تلقائياً.</div>';
+      }
+
+      const autoDrugs = topTerms.slice(0, 5).map(t => t[0]).join(', ');
+      if (autoDrugs) {
+        document.getElementById('mnemonicInput').value = autoDrugs;
+        buildMnemonic();
+      }
+
+      cheatSheetCapture.classList.add('active');
+      sheetActions.classList.add('active');
+      cheatSheetCapture.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function buildMnemonic() {
+      const val = document.getElementById('mnemonicInput').value.trim();
+      const out = document.getElementById('mnemonicOutput');
+      if (!val) {
+        out.textContent = 'اكتب العناصر مفصولة بفاصلة أولاً.';
+        return;
+      }
+      const items = val.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
+      const initials = items.map(i => i[0].toUpperCase()).join(' - ');
+      const mapped = items.map(i => i[0].toUpperCase() + ' (' + i + ')').join(' | ');
+      out.innerHTML = '<div style="font-size:18px; color:var(--primary); margin-bottom:4px;">الكلمة المفتاحية: ' + escapeHtml(initials) + '</div><div style="font-size:12.5px; font-weight:600;">' + escapeHtml(mapped) + '</div>';
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', extractCheatSheet);
+    document.getElementById('makeMnemonicBtn').addEventListener('click', buildMnemonic);
+
+    document.getElementById('printPdfBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('downloadPngBtn').addEventListener('click', async () => {
+      if (!window.html2canvas) return;
+      const btn = document.getElementById('downloadPngBtn');
+      btn.textContent = 'جاري تجهيز الصورة...';
+      const canvas = await html2canvas(cheatSheetCapture, { scale: 2, useCORS: true });
+      const link = document.createElement('a');
+      link.download = (lectureTitle.value.trim() || 'Zatonah-Summary') + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      btn.textContent = 'تحميل كصورة (PNG)';
+    });
+
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      const title = document.getElementById('outTitle').textContent;
+      const points = Array.from(document.querySelectorAll('#keyPointsList li')).map(li => '• ' + li.textContent).join('\n');
+      const defs = Array.from(document.querySelectorAll('#defsList li')).map(li => '- ' + li.textContent).join('\n');
+      const full = title + '\n\nأهم النقاط:\n' + points + (defs ? '\n\nالتعاريف:\n' + defs : '');
+      navigator.clipboard.writeText(full);
+      const btn = document.getElementById('copySummaryBtn');
+      btn.textContent = 'تم النسخ!';
+      setTimeout(() => { btn.textContent = 'نسخ الملخص نصياً'; }, 1800);
+    });
+  </script>
+</body>
+</html>
