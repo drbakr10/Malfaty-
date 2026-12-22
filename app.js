@@ -1,291 +1,153 @@
+/* app.js — منطق واجهة ملفاتي والاتصال بالـ Cloudflare Worker */
 (() => {
   'use strict';
 
   const PROXY_URL = 'https://malafaty-proxy.bakrelshaar.workers.dev';
-  const SETTINGS_KEY = 'malafaty:override_settings';
-  const THEME_KEY = 'malafaty:theme';
+  const REQUEST_TIMEOUT_MS = 60000;
 
-  const $ = (sel) => document.querySelector(sel);
-  const el = {
-    prompt: $('#prompt'),
-    direction: $('#direction'),
-    generateBtn: $('#generateBtn'),
-    overrideBase: $('#overrideBase'),
-    overrideModel: $('#overrideModel'),
-    overrideKey: $('#overrideKey'),
-    saveSettings: $('#saveSettings'),
-    clearSettings: $('#clearSettings'),
-    refreshPreview: $('#refreshPreview'),
-    downloadBtn: $('#downloadBtn'),
-    status: $('#status'),
-    preview: $('#preview'),
-    jsonEditor: $('#jsonEditor'),
-    themeSwitch: $('#themeSwitch'),
-    toasts: $('#toasts'),
+  const els = {
+    themeToggle: document.getElementById('themeToggle'),
+    kindBtns: [...document.querySelectorAll('.kind-btn')],
+    promptInput: document.getElementById('promptInput'),
+    directionSelect: document.getElementById('directionSelect'),
+    generateBtn: document.getElementById('generateBtn'),
+    statusBox: document.getElementById('statusBox'),
+    installBtn: document.getElementById('installBtn'),
   };
 
-  let currentData = null;
-  let isBusy = false;
+  let currentKind = 'pptx';
+  let deferredPrompt = null;
 
-  const esc = (s) =>
-    String(s ?? '').replace(/[&<>"']/g, (c) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
-    );
-
-  function toast(msg, type = 'info') {
-    if (!el.toasts) return;
-    const node = document.createElement('div');
-    node.className = `toast ${type}`;
-    node.textContent = msg;
-    el.toasts.appendChild(node);
-    setTimeout(() => {
-      node.classList.add('hide');
-      setTimeout(() => node.remove(), 450);
-    }, 3200);
+  function setStatus(msg, type = '') {
+    if (!els.statusBox) return;
+    els.statusBox.hidden = !msg;
+    els.statusBox.textContent = msg || '';
+    els.statusBox.className = `status ${type}`.trim();
   }
 
-  function setStatus(msg, type = 'info') {
-    if (!el.status) return;
-    if (!msg) {
-      el.status.hidden = true;
-      el.status.textContent = '';
-      return;
-    }
-    el.status.hidden = false;
-    el.status.className = `status ${type}`;
-    el.status.textContent = msg;
-  }
-
-  function getKind() {
-    return document.querySelector('input[name="format"]:checked')?.value || 'pptx';
-  }
-
-  function getDirection() {
-    return el.direction?.value === 'ltr' ? 'ltr' : 'rtl';
-  }
-
-  function loadSettings() {
+  function extractJsonObject(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return null;
+    const stripped = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
-      if (!raw) return;
-      const cfg = JSON.parse(raw);
-      if (el.overrideBase) el.overrideBase.value = cfg.baseUrl || '';
-      if (el.overrideModel) el.overrideModel.value = cfg.model || '';
-      if (el.overrideKey) el.overrideKey.value = cfg.apiKey || '';
-    } catch (_) {}
-  }
-
-  function saveSettings() {
-    try {
-      const cfg = {
-        baseUrl: (el.overrideBase?.value || '').trim(),
-        model: (el.overrideModel?.value || '').trim(),
-        apiKey: (el.overrideKey?.value || '').trim(),
-      };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg));
-      toast('تم حفظ الإعدادات الاحتياطية.', 'success');
+      return JSON.parse(stripped);
     } catch (_) {
-      toast('تعذر حفظ الإعدادات.', 'error');
+      const first = stripped.indexOf('{');
+      const last = stripped.lastIndexOf('}');
+      if (first !== -1 && last > first) {
+        return JSON.parse(stripped.slice(first, last + 1));
+      }
+      throw new Error('تعذر قراءة JSON من استجابة النموذج.');
     }
   }
 
-  function clearSettings() {
-    try {
-      localStorage.removeItem(SETTINGS_KEY);
-    } catch (_) {}
-    if (el.overrideBase) el.overrideBase.value = '';
-    if (el.overrideModel) el.overrideModel.value = '';
-    if (el.overrideKey) el.overrideKey.value = '';
-    toast('تم مسح الإعدادات الاحتياطية.', 'info');
-  }
-
-  function setTheme(theme) {
-    const t = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = t;
-    try {
-      localStorage.setItem(THEME_KEY, t);
-    } catch (_) {}
-    if (el.themeSwitch) {
-      el.themeSwitch.setAttribute('aria-checked', String(t === 'dark'));
-      el.themeSwitch.style.setProperty('--theme-progress', t === 'dark' ? '1' : '0');
-    }
-    const meta = document.getElementById('meta-theme');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#17112E' : '#EFEAFB');
-  }
-
-  function renderPreview(kind, data) {
-    if (!el.preview) return;
-    el.preview.dir = data.direction === 'ltr' ? 'ltr' : 'rtl';
-
-    if (kind === 'pptx') {
-      const slidesHtml = (data.slides || [])
-        .map(
-          (s, i) => `
-          <article class="slide-card">
-            <header>
-              <span class="badge">شريحة ${i + 1}</span>
-              <span class="badge">${esc(s.layout || 'bullets')}</span>
-              <strong>${esc(s.title)}</strong>
-            </header>
-            ${s.bullets?.length ? `<ul>${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
-          </article>`
-        )
-        .join('');
-      el.preview.innerHTML = `<div class="deck-title">${esc(data.title)}</div>${slidesHtml}`;
-      return;
-    }
-
-    if (kind === 'docx') {
-      const secHtml = (data.sections || [])
-        .map((s) => {
-          const tbl = s.table?.headers?.length
-            ? `<div class="table-wrap"><table><thead><tr>${s.table.headers
-                .map((h) => `<th>${esc(h)}</th>`)
-                .join('')}</tr></thead><tbody>${(s.table.rows || [])
-                .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
-                .join('')}</tbody></table></div>`
-            : '';
-          return `
-            <article class="section-card">
-              <h3>${esc(s.heading || 'قسم')}</h3>
-              ${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}
-              ${s.bullets?.length ? `<ul>${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
-              ${tbl}
-            </article>`;
-        })
-        .join('');
-      el.preview.innerHTML = `<div class="deck-title">${esc(data.title)}</div>${secHtml}`;
-      return;
-    }
-
-    const sheetsHtml = (data.sheets || [])
-      .map((s) => {
-        const head = s.columns?.length
-          ? `<thead><tr>${s.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>`
-          : '';
-        const body = (s.rows || [])
-          .slice(0, 25)
-          .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
-          .join('');
-        return `
-          <article class="sheet-card">
-            <h3>${esc(s.name)}</h3>
-            <div class="table-wrap"><table>${head}<tbody>${body}</tbody></table></div>
-            ${(s.rows || []).length > 25 ? `<p class="more">يتم عرض أول 25 صفاً في المعاينة.</p>` : ''}
-          </article>`;
-      })
-      .join('');
-    el.preview.innerHTML = `<div class="deck-title">${esc(data.title)}</div>${sheetsHtml}`;
-  }
-
-  async function requestStructure({ kind, direction, prompt, systemPrompt }) {
-    const res = await fetch(PROXY_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind, direction, prompt, systemPrompt }),
+  function initTheme() {
+    const saved = localStorage.getItem('malafaty_theme');
+    if (saved === 'light') document.body.classList.add('light');
+    els.themeToggle?.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      localStorage.setItem(
+        'malafaty_theme',
+        document.body.classList.contains('light') ? 'light' : 'dark'
+      );
     });
-    const payload = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const details = Array.isArray(payload?.details) ? ` — ${payload.details.join(' | ')}` : '';
-      throw new Error((payload?.error || `HTTP ${res.status}`) + details);
+  }
+
+  function initKindSelector() {
+    els.kindBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentKind = btn.dataset.kind || 'pptx';
+        els.kindBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+  }
+
+  function initInstallPrompt() {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (els.installBtn) els.installBtn.hidden = false;
+    });
+
+    els.installBtn?.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice.catch(() => {});
+      deferredPrompt = null;
+      els.installBtn.hidden = true;
+    });
+  }
+
+  async function requestStructure(kind, prompt, direction) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const system = window.Generators.systemPrompt(kind, direction);
+      const res = await fetch(PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          prompt,
+          system,
+          direction,
+          format: kind,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || data?.message || `HTTP ${res.status}`);
+      }
+
+      const content =
+        data?.text ??
+        data?.output ??
+        data?.response ??
+        data?.content ??
+        data?.choices?.[0]?.message?.content ??
+        data;
+
+      return typeof content === 'string' ? extractJsonObject(content) : content;
+    } finally {
+      clearTimeout(timer);
     }
-    const raw = payload?.data ?? payload?.json ?? payload;
-    return typeof raw === 'string' ? JSON.parse(raw) : raw;
   }
 
   async function handleGenerate() {
-    if (isBusy) return;
-    const prompt = (el.prompt?.value || '').trim();
+    const prompt = String(els.promptInput?.value || '').trim();
+    const direction = els.directionSelect?.value === 'ltr' ? 'ltr' : 'rtl';
+
     if (!prompt) {
-      setStatus('اكتب الوصف أو الموضوع أولاً.', 'error');
-      toast('اكتب الموضوع أولاً.', 'error');
-      el.prompt?.focus();
+      setStatus('اكتب وصف الموضوع أولاً.', 'error');
+      return;
+    }
+    if (!window.Generators) {
+      setStatus('تعذر تحميل generators.js.', 'error');
       return;
     }
 
-    const kind = getKind();
-    const direction = getDirection();
-    const sysPrompt = window.Generators?.systemPrompt
-      ? window.Generators.systemPrompt(kind, direction)
-      : '';
-
-    isBusy = true;
-    if (el.generateBtn) el.generateBtn.disabled = true;
-    if (el.downloadBtn) el.downloadBtn.disabled = true;
-    setStatus('جاري توليد المحتوى عبر المزودين...', 'info');
+    els.generateBtn.disabled = true;
+    setStatus('جاري توليد البنية وتحضير الملف...');
 
     try {
-      const rawObj = await requestStructure({
-        kind,
-        direction,
-        prompt,
-        systemPrompt: sysPrompt,
-      });
-      const validated = window.Generators.validate(kind, rawObj, direction);
-      currentData = validated;
-      if (el.jsonEditor) el.jsonEditor.value = JSON.stringify(validated, null, 2);
-      renderPreview(kind, validated);
-      if (el.downloadBtn) el.downloadBtn.disabled = false;
-      setStatus('تم التوليد بنجاح. يمكنك تعديل JSON أو تحميل الملف.', 'info');
-      toast('تم توليد المحتوى بنجاح.', 'success');
+      const rawObj = await requestStructure(currentKind, prompt, direction);
+      const validated = window.Generators.validate(currentKind, rawObj, direction);
+      await window.Generators.generate(currentKind, validated);
+      setStatus('تم إنشاء الملف وتحميله بنجاح.', 'ok');
     } catch (err) {
-      console.error('Malafaty error:', err);
-      const msg = err?.message || 'حدث خطأ أثناء التوليد.';
+      const msg =
+        err?.name === 'AbortError'
+          ? 'انتهت مهلة الاتصال بالخادم.'
+          : err?.message || 'حدث خطأ أثناء التوليد.';
       setStatus(msg, 'error');
-      toast(msg, 'error');
     } finally {
-      isBusy = false;
-      if (el.generateBtn) el.generateBtn.disabled = false;
+      els.generateBtn.disabled = false;
     }
   }
 
-  function handleRefreshPreview() {
-    const kind = getKind();
-    const direction = getDirection();
-    try {
-      const parsed = JSON.parse(el.jsonEditor?.value || '{}');
-      const validated = window.Generators.validate(kind, parsed, direction);
-      currentData = validated;
-      renderPreview(kind, validated);
-      if (el.downloadBtn) el.downloadBtn.disabled = false;
-      setStatus('تم تحديث المعاينة من JSON.', 'info');
-    } catch (err) {
-      setStatus(`خطأ في JSON: ${err?.message || err}`, 'error');
-    }
-  }
-
-  async function handleDownload() {
-    if (!currentData) return;
-    const kind = getKind();
-    try {
-      setStatus('جاري بناء الملف...', 'info');
-      await window.Generators.generate(kind, currentData);
-      setStatus('تم تنزيل الملف بنجاح.', 'info');
-      toast('تم تنزيل الملف.', 'success');
-    } catch (err) {
-      const msg = err?.message || 'تعذر إنشاء الملف.';
-      setStatus(msg, 'error');
-      toast(msg, 'error');
-    }
-  }
-
-  // تهيئة
-  loadSettings();
-  setTheme(document.documentElement.dataset.theme || 'light');
-
-  el.themeSwitch?.addEventListener('click', () => {
-    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  });
-  el.saveSettings?.addEventListener('click', saveSettings);
-  el.clearSettings?.addEventListener('click', clearSettings);
-  el.generateBtn?.addEventListener('click', handleGenerate);
-  el.refreshPreview?.addEventListener('click', handleRefreshPreview);
-  el.downloadBtn?.addEventListener('click', handleDownload);
-
-  el.prompt?.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      e.preventDefault();
-      handleGenerate();
-    }
-  });
+  initTheme();
+  initKindSelector();
+  initInstallPrompt();
+  els.generateBtn?.addEventListener('click', handleGenerate);
 })();

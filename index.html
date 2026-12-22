@@ -1,155 +1,222 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ملفاتي (Malafaty) | مولّد ملفات Office</title>
-  <meta name="description" content="حوّل وصفك إلى عرض تقديمي أو مستند Word أو جدول Excel جاهز للتحميل.">
-  <meta name="theme-color" content="#EFEAFB" id="meta-theme">
-  <!-- تطبيق الثيم قبل الرسم لتجنب الوميض -->
-  <script>
-    try {
-      var saved = localStorage.getItem('malafaty:theme');
-      var t = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      document.documentElement.dataset.theme = t;
-    } catch (e) {}
-  </script>
-  <link rel="icon" type="image/png" sizes="32x32" href="icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملفاتي — Malafaty</title>
+  <meta name="theme-color" content="#5B3FD6" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <style>
+    :root {
+      --bg: #120d24;
+      --surface: #1d1638;
+      --surface-2: #271d4a;
+      --border: #3d2f6d;
+      --text: #f5f2ff;
+      --muted: #b7aadf;
+      --primary: #5b3fd6;
+      --primary-2: #7b5cff;
+      --accent: #f5b82e;
+      --danger: #ef4444;
+      --ok: #10b981;
+    }
+    body.light {
+      --bg: #f7f4fe;
+      --surface: #ffffff;
+      --surface-2: #f1ecfc;
+      --border: #ddd4f5;
+      --text: #1e1633;
+      --muted: #5c4f7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+    .switch-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .kind-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kind-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+    }
+    .kind-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .kind-btn span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 400;
+    }
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: 600;
+    }
+    textarea, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 12px;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 16px;
+    }
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+    }
+    .status.error { border-color: var(--danger); color: #fecaca; }
+    .status.ok { border-color: var(--ok); color: #a7f3d0; }
+    @media (max-width: 600px) {
+      .kind-grid { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <img src="icon.png" alt="" class="logo logo-img" width="40" height="40">
-      <div>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <img src="./icon.png" alt="ملفاتي" />
         <h1>ملفاتي</h1>
-        <small dir="ltr">Malafaty</small>
       </div>
+      <button id="themeToggle" class="switch-btn" type="button">تبديل المظهر</button>
     </div>
 
-    <button class="theme-switch" id="themeSwitch" type="button" role="switch" aria-checked="false"
-            aria-label="تبديل الوضع الداكن">
-      <span class="sky" aria-hidden="true">
-        <svg class="stars" viewBox="0 0 76 40" focusable="false">
-          <circle cx="52" cy="11" r="1.4" />
-          <circle cx="62" cy="19" r="1" />
-          <circle cx="45" cy="24" r="1.1" />
-          <circle cx="65" cy="10" r="0.8" />
-        </svg>
-        <span class="cloud"></span>
-      </span>
-      <span class="knob" aria-hidden="true">
-        <svg class="icon-sun" viewBox="0 0 24 24" focusable="false">
-          <circle cx="12" cy="12" r="5" fill="currentColor" />
-          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="12" y1="2" x2="12" y2="5" />
-            <line x1="12" y1="19" x2="12" y2="22" />
-            <line x1="2" y1="12" x2="5" y2="12" />
-            <line x1="19" y1="12" x2="22" y2="12" />
-            <line x1="4.9" y1="4.9" x2="7" y2="7" />
-            <line x1="17" y1="17" x2="19.1" y2="19.1" />
-            <line x1="19.1" y1="4.9" x2="17" y2="7" />
-            <line x1="7" y1="17" x2="4.9" y2="19.1" />
-          </g>
-        </svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" focusable="false">
-          <path fill="currentColor" d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z" />
-        </svg>
-      </span>
-    </button>
-  </header>
-
-  <main class="layout">
-    <section class="card form-card">
-      <h2>ماذا تريد أن تُنشئ؟</h2>
-
-      <div class="formats" role="radiogroup" aria-label="نوع الملف">
-        <label class="fmt">
-          <input type="radio" name="format" value="pptx" checked>
-          <span>عرض تقديمي<small dir="ltr">.pptx</small></span>
-        </label>
-        <label class="fmt">
-          <input type="radio" name="format" value="docx">
-          <span>مستند<small dir="ltr">.docx</small></span>
-        </label>
-        <label class="fmt">
-          <input type="radio" name="format" value="xlsx">
-          <span>جدول بيانات<small dir="ltr">.xlsx</small></span>
-        </label>
+    <div class="card">
+      <div>ماذا تريد أن تُنشئ؟</div>
+      <div class="kind-grid" role="tablist">
+        <button class="kind-btn active" data-kind="pptx" type="button">عرض تقديمي<span>.pptx</span></button>
+        <button class="kind-btn" data-kind="docx" type="button">مستند<span>.docx</span></button>
+        <button class="kind-btn" data-kind="xlsx" type="button">جدول بيانات<span>.xlsx</span></button>
       </div>
 
-      <label class="field">
-        الوصف أو الموضوع
-        <textarea id="prompt" rows="6" placeholder="مثال: عرض تقديمي عن الذكاء الاصطناعي في التعليم من 5 شرائح"></textarea>
-      </label>
+      <label for="promptInput">الوصف أو الموضوع</label>
+      <textarea id="promptInput" placeholder="اكتب موضوع العرض أو المستند أو الجدول..."></textarea>
 
-      <label class="field">
-        اتجاه المحتوى
-        <select id="direction">
-          <option value="rtl">العربية (RTL)</option>
-          <option value="ltr">English (LTR)</option>
-        </select>
-      </label>
-
-      <button id="generateBtn" class="btn primary block" type="button">توليد الملف</button>
-      <p class="hint">اضغط Ctrl+Enter للتوليد السريع.</p>
-
-      <details class="settings">
-        <summary>إعدادات متقدمة (احتياطي للتجربة)</summary>
-        <label class="field">
-          Base URL بديل (متوافق مع OpenAI)
-          <input id="overrideBase" type="url" dir="ltr" placeholder="https://api.example.com/v1 أو http://localhost:1234/v1">
-        </label>
-        <label class="field">
-          اسم النموذج
-          <input id="overrideModel" dir="ltr" placeholder="model-name">
-        </label>
-        <label class="field">
-          مفتاح مؤقت للتجربة فقط
-          <input id="overrideKey" type="password" dir="ltr" autocomplete="off">
-        </label>
-        <p class="warn">تنبيه: المفتاح المحفوظ في المتصفح قابل للوصول من أي كود على الصفحة. استخدمه للتجربة فقط، والإنتاج يعتمد على الـ Worker.</p>
-        <div class="row">
-          <button id="saveSettings" class="btn ghost" type="button">حفظ</button>
-          <button id="clearSettings" class="btn ghost" type="button">مسح</button>
+      <div class="row">
+        <div>
+          <label for="directionSelect">الاتجاه</label>
+          <select id="directionSelect">
+            <option value="rtl" selected>من اليمين لليسار (RTL)</option>
+            <option value="ltr">من اليسار لليمين (LTR)</option>
+          </select>
         </div>
-      </details>
-    </section>
-
-    <section class="card preview-card">
-      <div class="preview-head">
-        <h2>المعاينة</h2>
-        <div class="row">
-          <button id="refreshPreview" class="btn ghost" type="button">تحديث المعاينة</button>
-          <button id="downloadBtn" class="btn primary" type="button" disabled>تحميل الملف</button>
-        </div>
+        <button id="installBtn" class="switch-btn" type="button" hidden>تثبيت التطبيق</button>
       </div>
 
-      <div id="status" class="status" hidden role="status"></div>
-      <div id="preview" class="preview" dir="rtl">
-        <p class="empty">لم يتم توليد أي محتوى بعد.</p>
-      </div>
+      <button id="generateBtn" class="primary-btn" type="button">توليد وتحميل الملف</button>
+      <div id="statusBox" class="status" hidden></div>
+    </div>
+  </div>
 
-      <details open>
-        <summary>JSON قابل للتعديل</summary>
-        <textarea id="jsonEditor" dir="ltr" spellcheck="false" rows="12"></textarea>
-      </details>
-    </section>
-  </main>
-
-  <footer class="footer" dir="ltr">Created by Abu Bakr ElShaar</footer>
-
-  <div id="toasts" class="toasts" aria-live="polite"></div>
-
-  <!-- المكتبات (إصدارات مثبّتة) -->
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-  <script src="generators.js"></script>
-  <script src="app.js"></script>
+  <script src="./generators.js"></script>
+  <script src="./app.js"></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

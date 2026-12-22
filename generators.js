@@ -5,18 +5,15 @@
 (() => {
   'use strict';
 
-  /* ---------- المخططات الصارمة ---------- */
   const SCHEMAS = {
     pptx: `{"title": string, "subtitle": string (optional), "imageQuery": string (optional), "direction": "rtl"|"ltr", "theme": {"primary": "#RRGGBB", "background": "#RRGGBB"}, "slides": [{"title": string, "layout": "bullets"|"cards"|"split"|"highlight" (optional), "imageQuery": string (optional), "bullets": [string], "notes": string (optional)}]}`,
     docx: `{"title": string, "direction": "rtl"|"ltr", "sections": [{"heading": string, "paragraphs": [string], "bullets": [string], "table": {"headers": [string], "rows": [[string]]} (optional)}]}`,
     xlsx: `{"workbookTitle": string, "sheets": [{"name": string, "columns": [string], "rows": [[string|number]]}]}`,
   };
 
-  /* ---------- مساعدات التنظيف ---------- */
   const cleanText = (v) => {
     if (v == null) return '';
     return String(v)
-      // إزالة رموز CJK أو التحكم الغريبة الناتجة عن تشوه الترميز
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
       .replace(/[\u3000-\u9FFF\uF900-\uFAFF\uFFFD]/g, '')
       .replace(/\s{2,}/g, ' ')
@@ -77,7 +74,6 @@
     return ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1).toUpperCase();
   }
 
-  /* ---------- System Prompt صارم ---------- */
   function systemPrompt(kind, direction) {
     const size =
       kind === 'pptx'
@@ -95,7 +91,6 @@
     ].join('\n');
   }
 
-  /* ---------- التحقق والتطبيع ---------- */
   function normTable(t) {
     if (!t || !Array.isArray(t.headers) || !t.headers.length) return null;
     const headers = t.headers.map(str);
@@ -184,7 +179,6 @@
     throw fail('نوع الملف غير مدعوم.');
   }
 
-  /* ---------- جلب الصور من Wikimedia Commons ---------- */
   function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -270,7 +264,6 @@
           }
         }
       } catch (_) {
-        // fallback below
       } finally {
         if (timer) clearTimeout(timer);
       }
@@ -278,11 +271,10 @@
     return makeSubtleAccentVisual(primaryHex, accentHex);
   }
 
-  /* ---------- التوليد الاحترافي للـ PPTX ---------- */
   async function genPptx(d) {
     if (typeof PptxGenJS === 'undefined') throw lib();
     const pptx = new PptxGenJS();
-    pptx.layout = 'LAYOUT_WIDE'; // 13.33 x 7.5 in
+    pptx.layout = 'LAYOUT_WIDE';
     pptx.title = d.title;
     pptx.author = 'Abu Bakr ElShaar';
 
@@ -349,7 +341,6 @@
       });
     };
 
-    // 1) شريحة الغلاف
     const cover = pptx.addSlide();
     cover.background = { color: primaryDark };
     cover.addShape(pptx.ShapeType.rect, {
@@ -410,7 +401,6 @@
       });
     }
 
-    // 2) شرائح المحتوى
     const totalSlides = d.slides.length + 1;
     d.slides.forEach((s, idx) => {
       const slide = pptx.addSlide();

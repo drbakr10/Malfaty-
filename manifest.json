@@ -1,0 +1,27 @@
+{
+  "name": "ملفاتي — Malafaty",
+  "short_name": "ملفاتي",
+  "description": "توليد عروض تقديمية ومستندات وجداول بيانات بالذكاء الاصطناعي مع دعم RTL",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#17112E",
+  "theme_color": "#5B3FD6",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
