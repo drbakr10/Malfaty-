@@ -158,7 +158,7 @@
     throw fail('نوع الملف غير مدعوم.');
   }
 
-  /* ---------- جلب وتوليد صور العرض التقديمي (أسلوب Gamma) ---------- */
+  /* ---------- جلب وتوليد صور العرض التقديمي ---------- */
   function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -222,15 +222,40 @@
     const q = str(query);
     if (q && typeof fetch === 'function') {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 6500) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
       try {
-        const prompt = encodeURIComponent(`${q}, modern editorial photography, clean lighting, no text, no watermark`);
-        const url = `https://image.pollinations.ai/prompt/${prompt}?width=960&height=600&nologo=true`;
-        const res = await fetch(url, { signal: ctrl ? ctrl.signal : undefined, mode: 'cors' });
+        const searchUrl =
+          'https://commons.wikimedia.org/w/api.php' +
+          '?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=' +
+          encodeURIComponent(q) +
+          '&prop=imageinfo&iiprop=url|mime&iiurlwidth=960&format=json&origin=*';
+        const res = await fetch(searchUrl, { signal: ctrl ? ctrl.signal : undefined });
         if (res.ok) {
-          const blob = await res.blob();
-          if (blob && blob.size > 1500 && String(blob.type || '').startsWith('image/')) {
-            return await blobToDataUrl(blob);
+          const json = await res.json();
+          const pages = Object.values(json?.query?.pages || {});
+          const candidate = pages.find((p) => {
+            const info = p?.imageinfo?.[0];
+            const mime = String(info?.mime || '');
+            const url = String(info?.thumburl || info?.url || '');
+            return (
+              url &&
+              mime.startsWith('image/') &&
+              !mime.includes('svg') &&
+              !mime.includes('tiff')
+            );
+          });
+          const imgUrl = candidate?.imageinfo?.[0]?.thumburl || candidate?.imageinfo?.[0]?.url;
+          if (imgUrl) {
+            const imgRes = await fetch(imgUrl, {
+              signal: ctrl ? ctrl.signal : undefined,
+              mode: 'cors',
+            });
+            if (imgRes.ok) {
+              const blob = await imgRes.blob();
+              if (blob && blob.size > 2000 && String(blob.type || '').startsWith('image/')) {
+                return await blobToDataUrl(blob);
+              }
+            }
           }
         }
       } catch (_) {
@@ -266,7 +291,6 @@
 
     const addChrome = (slide, slideNum, totalSlides) => {
       slide.background = { color: bg };
-      // شريط علوي رفيع + لمسة ذهبية
       slide.addShape(pptx.ShapeType.rect, {
         x: 0, y: 0, w: 13.33, h: 0.1, fill: { color: primary }, line: { type: 'none' },
       });
@@ -274,7 +298,6 @@
         x: rtl ? 10.6 : 0, y: 0, w: 2.73, h: 0.1, fill: { color: accentGold }, line: { type: 'none' },
       });
 
-      // فوتر نظيف
       slide.addShape(pptx.ShapeType.line, {
         x: 0.65, y: 6.95, w: 12.03, h: 0, line: { color: border, width: 1 },
       });
@@ -321,7 +344,6 @@
     // 1) شريحة الغلاف الاحترافية
     const cover = pptx.addSlide();
     cover.background = { color: primaryDark };
-    // عناصر هندسية ناعمة في الخلفية
     cover.addShape(pptx.ShapeType.rect, {
       x: 0, y: 0, w: 13.33, h: 0.16, fill: { color: accentGold }, line: { type: 'none' },
     });
@@ -371,7 +393,6 @@
       fontFace, rtlMode: false,
     });
 
-    // جلب الصور بالتوازي لكل الشرائح مع مهلة آمنة
     const visuals = await Promise.all([
       fetchSlideVisual(d.imageQuery || d.title, 0, primary, accentGold),
       ...d.slides.map((s, idx) => fetchSlideVisual(s.imageQuery || s.title, idx + 1, primary, accentGold)),
@@ -418,7 +439,6 @@
             fill: { color: cardBg },
             line: { color: border, width: 1.2 },
           });
-          // شريط جانبي ملون داخل البطاقة
           const barW = 0.1;
           const barX = rtl ? x + cardW - barW : x;
           slide.addShape(pptx.ShapeType.rect, {
@@ -522,7 +542,6 @@
           );
         }
       } else {
-        // bullets نظيفة داخل بطاقة رئيسية
         slide.addShape(pptx.ShapeType.roundRect, {
           x: 0.65, y: 1.45, w: 12.03, h: 5.2, rectRadius: 0.18,
           fill: { color: cardBg }, line: { color: border, width: 1.2 },
@@ -660,3 +679,4 @@
 
   window.Generators = { SCHEMAS, systemPrompt, validate, generate, safeName };
 })();
+```[cite: 2]
