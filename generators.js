@@ -127,6 +127,7 @@
             title: slideTitle,
             layout: VALID_LAYOUTS.has(rawLayout) ? rawLayout : fallbackLayouts[idx % fallbackLayouts.length],
             imageQuery: str(s?.imageQuery) || slideTitle,
+            imageDataUrl: typeof s?.imageDataUrl === 'string' ? s.imageDataUrl.trim() : '',
             bullets: cap(strArr(s?.bullets), 8),
             notes: str(s?.notes),
           };
@@ -221,52 +222,9 @@
     }
   }
 
-  async function fetchSlideVisual(query, primaryHex, accentHex) {
-    const q = str(query);
-    if (q && typeof fetch === 'function') {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
-      try {
-        const searchUrl =
-          'https://commons.wikimedia.org/w/api.php' +
-          '?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' +
-          encodeURIComponent(q) +
-          '&prop=imageinfo&iiprop=url|mime&iiurlwidth=960&format=json&origin=*';
-        const res = await fetch(searchUrl, { signal: ctrl ? ctrl.signal : undefined });
-        if (res.ok) {
-          const json = await res.json();
-          const pages = Object.values(json?.query?.pages || {});
-          const candidates = pages
-            .map((p) => p?.imageinfo?.[0])
-            .filter((info) => {
-              if (!info) return false;
-              const mime = String(info.mime || '');
-              const url = String(info.thumburl || info.url || '');
-              return url && (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp');
-            })
-            .slice(0, 4);
-
-          for (const info of candidates) {
-            const imgUrl = info.thumburl || info.url;
-            try {
-              const imgRes = await fetch(imgUrl, {
-                signal: ctrl ? ctrl.signal : undefined,
-                mode: 'cors',
-              });
-              if (!imgRes.ok) continue;
-              const blob = await imgRes.blob();
-              if (blob && blob.size > 1200 && String(blob.type || '').startsWith('image/')) {
-                return await blobToDataUrl(blob);
-              }
-            } catch (_) {
-              continue;
-            }
-          }
-        }
-      } catch (_) {
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
+  async function fetchSlideVisual(query, primaryHex, accentHex, userImageDataUrl) {
+    if (userImageDataUrl && String(userImageDataUrl).startsWith('data:image/')) {
+      return userImageDataUrl;
     }
     return makeSubtleAccentVisual(primaryHex, accentHex);
   }
@@ -303,7 +261,8 @@
       slide.addShape(pptx.ShapeType.line, {
         x: 0.65, y: 6.95, w: 12.03, h: 0, line: { color: border, width: 1 },
       });
-      slide.addText('ملفاتي  •  Created by Abu Bakr ElShaar', {
+      const footerBrand = rtl ? 'ملفاتي  •  Created by Abu Bakr ElShaar' : 'Malafaty  •  Created by Abu Bakr ElShaar';
+      slide.addText(footerBrand, {
         x: rtl ? 5.5 : 0.65, y: 7.02, w: 7.18, h: 0.35,
         fontSize: 10, color: muted, align: rtl ? 'right' : 'left',
         fontFace, rtlMode: rtl,
@@ -389,8 +348,8 @@
     });
 
     const visuals = await Promise.all([
-      fetchSlideVisual(d.imageQuery || d.title, primary, accentGold),
-      ...d.slides.map((s) => fetchSlideVisual(s.imageQuery || s.title, primary, accentGold)),
+      fetchSlideVisual(d.imageQuery || d.title, primary, accentGold, d.slides[0]?.imageDataUrl || ''),
+      ...d.slides.map((s) => fetchSlideVisual(s.imageQuery || s.title, primary, accentGold, s.imageDataUrl || '')),
     ]);
 
     const coverImg = visuals[0];
