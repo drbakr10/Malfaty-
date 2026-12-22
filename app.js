@@ -1,4 +1,4 @@
-/* app.js — v5: Event delegation + CSS.supports fallback + smooth scrub */
+/* app.js — v6: Event delegation + install button + footer credit + smooth scrub */
 (() => {
   'use strict';
 
@@ -23,6 +23,7 @@
       optLtr: 'من اليسار لليمين (LTR)',
       installBtn: 'تثبيت التطبيق',
       generateBtn: 'توليد وتحميل الملف',
+      footerCredit: 'Created by Abu Bakr El-Shaar',
       statusEmpty: 'اكتب وصف الموضوع أولاً.',
       statusNoGen: 'تعذر تحميل generators.js.',
       statusWorking: 'جاري توليد البنية وتحضير الملف...',
@@ -49,6 +50,7 @@
       optLtr: 'Left to Right (LTR)',
       installBtn: 'Install App',
       generateBtn: 'Generate & Download',
+      footerCredit: 'Created by Abu Bakr El-Shaar',
       statusEmpty: 'Please enter a topic or description first.',
       statusNoGen: 'Failed to load generators.js.',
       statusWorking: 'Generating structure and building file...',
@@ -144,6 +146,7 @@
       optLtr: dict.optLtr,
       installBtn: dict.installBtn,
       generateBtn: dict.generateBtn,
+      footerCredit: dict.footerCredit,
     };
     Object.keys(map).forEach((id) => {
       const el = $(id);
@@ -217,7 +220,6 @@
     }
   }
 
-  // Event delegation for kind buttons (immune to re-renders or inner tag clicks)
   document.addEventListener('click', (e) => {
     const kindBtn = e.target.closest('.kind-btn');
     if (kindBtn) {
@@ -247,7 +249,6 @@
     }
   });
 
-  // Theme switch with scrub + click
   let dragging = false;
   let moved = false;
   let startX = 0;

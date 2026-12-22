@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ملفاتي — Malafaty</title>
   <meta name="theme-color" content="#5B3FD6" />
-  <link rel="manifest" href="./manifest.json?v=5" />
+  <link rel="manifest" href="./manifest.json?v=6" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <style>
@@ -151,17 +151,23 @@
       transition: none !important;
     }
 
-    .switch-btn {
-      background: var(--surface);
+    .install-btn {
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--accent);
       border-radius: 12px;
       padding: 11px 16px;
       cursor: pointer;
       font-size: 0.92rem;
-      font-weight: 600;
+      font-weight: 700;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.2s ease;
     }
-    .switch-btn:hover { border-color: var(--accent); }
+    .install-btn:hover {
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -224,7 +230,7 @@
     .row {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 10px;
+      gap: 12px;
       align-items: end;
       margin-top: 12px;
     }
@@ -252,9 +258,17 @@
     }
     .status.error { border-color: var(--danger); color: #ef4444; }
     .status.ok { border-color: var(--ok); color: #10b981; }
+    .footer-credit {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      direction: ltr;
+    }
     @media (max-width: 600px) {
       .kind-grid { grid-template-columns: 1fr; }
       .row { grid-template-columns: 1fr; }
+      .install-btn { width: 100%; }
     }
   </style>
 </head>
@@ -305,12 +319,14 @@
             <option id="optLtr" value="ltr">من اليسار لليمين (LTR)</option>
           </select>
         </div>
-        <button id="installBtn" class="switch-btn" type="button">تثبيت التطبيق</button>
+        <button id="installBtn" class="install-btn" type="button">تثبيت التطبيق</button>
       </div>
 
       <button id="generateBtn" class="primary-btn" type="button">توليد وتحميل الملف</button>
       <div id="statusBox" class="status" hidden></div>
     </div>
+
+    <footer id="footerCredit" class="footer-credit">Created by Abu Bakr El-Shaar</footer>
   </div>
 
   <!-- مكتبات التوليد -->
@@ -320,13 +336,13 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <!-- كود التطبيق -->
-  <script src="./generators.js?v=5"></script>
-  <script src="./app.js?v=5"></script>
+  <script src="./generators.js?v=6"></script>
+  <script src="./app.js?v=6"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=5', { scope: './' }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=6', { scope: './' }).catch(() => {});
       });
     }
   </script>
