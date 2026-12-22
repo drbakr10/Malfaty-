@@ -679,4 +679,3 @@
 
   window.Generators = { SCHEMAS, systemPrompt, validate, generate, safeName };
 })();
-```[cite: 2]
