@@ -1,20 +1,45 @@
 /* generators.js
- * المخططات (Schemas) + التحقق + بناء الملفات:
+ * المخططات (Schemas) + التحقق + التنظيف + بناء الملفات:
  * PptxGenJS للـ PPTX، و docx + FileSaver للـ DOCX، و SheetJS للـ XLSX
  */
 (() => {
   'use strict';
 
-  /* ---------- المخططات الصارمة (من SKILL.md) ---------- */
+  /* ---------- المخططات الصارمة ---------- */
   const SCHEMAS = {
     pptx: `{"title": string, "subtitle": string (optional), "imageQuery": string (optional), "direction": "rtl"|"ltr", "theme": {"primary": "#RRGGBB", "background": "#RRGGBB"}, "slides": [{"title": string, "layout": "bullets"|"cards"|"split"|"highlight" (optional), "imageQuery": string (optional), "bullets": [string], "notes": string (optional)}]}`,
     docx: `{"title": string, "direction": "rtl"|"ltr", "sections": [{"heading": string, "paragraphs": [string], "bullets": [string], "table": {"headers": [string], "rows": [[string]]} (optional)}]}`,
     xlsx: `{"workbookTitle": string, "sheets": [{"name": string, "columns": [string], "rows": [[string|number]]}]}`,
   };
 
-  /* ---------- مساعدات ---------- */
-  const str = (v) => (v == null ? '' : String(v).trim());
-  const strArr = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+  /* ---------- مساعدات التنظيف ---------- */
+  const cleanText = (v) => {
+    if (v == null) return '';
+    return String(v)
+      // إزالة رموز CJK أو التحكم الغريبة الناتجة عن تشوه الترميز
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+      .replace(/[\u3000-\u9FFF\uF900-\uFAFF\uFFFD]/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  };
+
+  const str = (v) => cleanText(v);
+
+  const strArr = (v) => {
+    if (!Array.isArray(v)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of v) {
+      const t = str(item);
+      if (!t) continue;
+      const key = t.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(t);
+    }
+    return out;
+  };
+
   const cap = (arr, n) => arr.slice(0, n);
   const hexColor = (v, fallback) =>
     typeof v === 'string' && /^#?[0-9a-f]{6}$/i.test(v.trim())
@@ -24,7 +49,7 @@
   const lib = () => Object.assign(new Error('library missing'), { code: 'LIB' });
 
   function safeName(s) {
-    const clean = String(s || '')
+    const clean = str(s)
       .replace(/[\\/:*?"<>|\x00-\x1F]+/g, '_')
       .trim()
       .slice(0, 80);
@@ -32,7 +57,7 @@
   }
 
   function safeSheetName(s) {
-    return String(s)
+    return str(s)
       .replace(/[\[\]:*?\/\\]/g, ' ')
       .replace(/^'|'$/g, '')
       .trim()
@@ -56,7 +81,7 @@
   function systemPrompt(kind, direction) {
     const size =
       kind === 'pptx'
-        ? 'Use 4 to 8 slides with 3 to 5 concise, impactful bullets each. Vary layouts ("cards", "split", "highlight", "bullets"), include a short subtitle, and add a short English "imageQuery" (2-5 words, no text/watermarks) for the deck and each slide.'
+        ? 'Use 4 to 8 slides with 3 to 5 concise, unique, impactful bullets each (no repetition). Vary layouts ("cards", "split", "highlight", "bullets"), include a short subtitle, and add a simple 1-3 word English "imageQuery" (concrete visual noun, no text/watermarks) for the deck and each slide.'
         : kind === 'docx'
         ? 'Use 3 to 8 sections, each with real paragraphs.'
         : 'Use 1 to 3 sheets with consistent columns and realistic rows.';
@@ -65,6 +90,7 @@
       'Output ONLY one valid JSON object. No prose, no Markdown, no code fences, no comments.',
       `Follow this exact schema: ${SCHEMAS[kind]}`,
       `Set "direction" to "${direction}". Write in the language that fits the request (Arabic for RTL unless the user asks otherwise).`,
+      'Use accurate medical/scientific spelling and avoid garbled characters.',
       size,
     ].join('\n');
   }
@@ -105,7 +131,7 @@
           return {
             title: slideTitle,
             layout: VALID_LAYOUTS.has(rawLayout) ? rawLayout : fallbackLayouts[idx % fallbackLayouts.length],
-            imageQuery: str(s?.imageQuery) || `${deckTitle} ${slideTitle}`,
+            imageQuery: str(s?.imageQuery) || slideTitle,
             bullets: cap(strArr(s?.bullets), 8),
             notes: str(s?.notes),
           };
@@ -158,7 +184,7 @@
     throw fail('نوع الملف غير مدعوم.');
   }
 
-  /* ---------- جلب وتوليد صور العرض التقديمي ---------- */
+  /* ---------- جلب الصور من Wikimedia Commons ---------- */
   function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -168,7 +194,7 @@
     });
   }
 
-  function makeFallbackVisualDataUrl(label, idx, primaryHex, accentHex) {
+  function makeSubtleAccentVisual(primaryHex, accentHex) {
     if (typeof document === 'undefined') return null;
     try {
       const canvas = document.createElement('canvas');
@@ -183,34 +209,17 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.globalAlpha = 0.22;
+      ctx.globalAlpha = 0.18;
       ctx.fillStyle = '#7DD3FC';
       ctx.beginPath();
-      ctx.arc(780, 120, 210, 0, Math.PI * 2);
+      ctx.arc(760, 140, 220, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.globalAlpha = 0.28;
+      ctx.globalAlpha = 0.22;
       ctx.fillStyle = '#' + clampHex(accentHex);
       ctx.beginPath();
-      ctx.arc(170, 500, 175, 0, Math.PI * 2);
+      ctx.arc(190, 470, 180, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(72, 76, 816, 448);
-
-      ctx.fillStyle = '#' + clampHex(accentHex);
-      ctx.fillRect(72, 76, 12, 448);
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 42px Arial, sans-serif';
-      const code = idx === 0 ? 'COVER' : `SLIDE ${String(idx).padStart(2, '0')}`;
-      ctx.fillText(code, 120, 155);
-
-      ctx.fillStyle = '#E0F2FE';
-      ctx.font = '28px Arial, sans-serif';
-      const cleanLabel = String(label || '').slice(0, 44);
-      ctx.fillText(cleanLabel, 120, 230);
 
       return canvas.toDataURL('image/png');
     } catch (_) {
@@ -218,53 +227,55 @@
     }
   }
 
-  async function fetchSlideVisual(query, idx, primaryHex, accentHex) {
+  async function fetchSlideVisual(query, primaryHex, accentHex) {
     const q = str(query);
     if (q && typeof fetch === 'function') {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
       try {
         const searchUrl =
           'https://commons.wikimedia.org/w/api.php' +
-          '?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=' +
+          '?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' +
           encodeURIComponent(q) +
           '&prop=imageinfo&iiprop=url|mime&iiurlwidth=960&format=json&origin=*';
         const res = await fetch(searchUrl, { signal: ctrl ? ctrl.signal : undefined });
         if (res.ok) {
           const json = await res.json();
           const pages = Object.values(json?.query?.pages || {});
-          const candidate = pages.find((p) => {
-            const info = p?.imageinfo?.[0];
-            const mime = String(info?.mime || '');
-            const url = String(info?.thumburl || info?.url || '');
-            return (
-              url &&
-              mime.startsWith('image/') &&
-              !mime.includes('svg') &&
-              !mime.includes('tiff')
-            );
-          });
-          const imgUrl = candidate?.imageinfo?.[0]?.thumburl || candidate?.imageinfo?.[0]?.url;
-          if (imgUrl) {
-            const imgRes = await fetch(imgUrl, {
-              signal: ctrl ? ctrl.signal : undefined,
-              mode: 'cors',
-            });
-            if (imgRes.ok) {
+          const candidates = pages
+            .map((p) => p?.imageinfo?.[0])
+            .filter((info) => {
+              if (!info) return false;
+              const mime = String(info.mime || '');
+              const url = String(info.thumburl || info.url || '');
+              return url && (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp');
+            })
+            .slice(0, 4);
+
+          for (const info of candidates) {
+            const imgUrl = info.thumburl || info.url;
+            try {
+              const imgRes = await fetch(imgUrl, {
+                signal: ctrl ? ctrl.signal : undefined,
+                mode: 'cors',
+              });
+              if (!imgRes.ok) continue;
               const blob = await imgRes.blob();
-              if (blob && blob.size > 2000 && String(blob.type || '').startsWith('image/')) {
+              if (blob && blob.size > 1200 && String(blob.type || '').startsWith('image/')) {
                 return await blobToDataUrl(blob);
               }
+            } catch (_) {
+              continue;
             }
           }
         }
       } catch (_) {
-        // يسقط تلقائياً إلى الرسم الهندسي الاحتياطي
+        // fallback below
       } finally {
         if (timer) clearTimeout(timer);
       }
     }
-    return makeFallbackVisualDataUrl(q, idx, primaryHex, accentHex);
+    return makeSubtleAccentVisual(primaryHex, accentHex);
   }
 
   /* ---------- التوليد الاحترافي للـ PPTX ---------- */
@@ -297,7 +308,6 @@
       slide.addShape(pptx.ShapeType.rect, {
         x: rtl ? 10.6 : 0, y: 0, w: 2.73, h: 0.1, fill: { color: accentGold }, line: { type: 'none' },
       });
-
       slide.addShape(pptx.ShapeType.line, {
         x: 0.65, y: 6.95, w: 12.03, h: 0, line: { color: border, width: 1 },
       });
@@ -328,20 +338,18 @@
         fontSize: 16, bold: true, color: '2A1B00', align: 'center', valign: 'middle',
         fontFace, rtlMode: false,
       });
-
       slide.addText(s.title || ' ', {
         x: titleX, y: 0.38, w: titleW, h: 0.65,
         fontSize: 27, bold: true, color: primaryDark, align, valign: 'middle',
         fontFace, rtlMode: rtl,
       });
-
       slide.addShape(pptx.ShapeType.rect, {
         x: rtl ? 10.2 : 0.65, y: 1.12, w: 2.48, h: 0.05,
         fill: { color: accentBlue }, line: { type: 'none' },
       });
     };
 
-    // 1) شريحة الغلاف الاحترافية
+    // 1) شريحة الغلاف
     const cover = pptx.addSlide();
     cover.background = { color: primaryDark };
     cover.addShape(pptx.ShapeType.rect, {
@@ -355,7 +363,6 @@
       x: rtl ? 10.8 : -1.2, y: 5.2, w: 3.6, h: 3.6,
       fill: { color: accentBlue, transparency: 78 }, line: { type: 'none' },
     });
-
     cover.addShape(pptx.ShapeType.roundRect, {
       x: rtl ? 10.55 : 0.9, y: 1.55, w: 1.88, h: 0.44, rectRadius: 0.22,
       fill: { color: accentGold }, line: { type: 'none' },
@@ -365,24 +372,21 @@
       fontSize: 12, bold: true, color: '2A1B00', align: 'center', valign: 'middle',
       fontFace, rtlMode: false,
     });
-
     cover.addText(d.title, {
-      x: 0.9, y: 2.25, w: 11.53, h: 1.85,
-      fontSize: 44, bold: true, color: 'FFFFFF', align, valign: 'middle',
+      x: 0.9, y: 2.25, w: 7.2, h: 1.85,
+      fontSize: 40, bold: true, color: 'FFFFFF', align, valign: 'middle',
       fontFace, rtlMode: rtl,
     });
-
     const subtitleText =
       d.subtitle ||
       (rtl
         ? `عرض تقديمي منظم • ${d.slides.length} شرائح محتوى`
         : `Structured Presentation • ${d.slides.length} Content Slides`);
     cover.addText(subtitleText, {
-      x: 0.9, y: 4.25, w: 11.53, h: 0.7,
+      x: 0.9, y: 4.25, w: 7.2, h: 0.7,
       fontSize: 19, color: 'E2D9FF', align, valign: 'top',
       fontFace, rtlMode: rtl,
     });
-
     cover.addShape(pptx.ShapeType.rect, {
       x: rtl ? 10.13 : 0.9, y: 5.25, w: 2.3, h: 0.07,
       fill: { color: accentGold }, line: { type: 'none' },
@@ -394,19 +398,19 @@
     });
 
     const visuals = await Promise.all([
-      fetchSlideVisual(d.imageQuery || d.title, 0, primary, accentGold),
-      ...d.slides.map((s, idx) => fetchSlideVisual(s.imageQuery || s.title, idx + 1, primary, accentGold)),
+      fetchSlideVisual(d.imageQuery || d.title, primary, accentGold),
+      ...d.slides.map((s) => fetchSlideVisual(s.imageQuery || s.title, primary, accentGold)),
     ]);
+
     const coverImg = visuals[0];
     if (coverImg) {
       cover.addImage({
         data: coverImg,
-        x: rtl ? 0.9 : 8.35, y: 1.55, w: 4.08, h: 2.55,
-        rounding: true,
+        x: rtl ? 0.9 : 8.35, y: 1.85, w: 4.08, h: 2.55,
       });
     }
 
-    // 2) شرائح المحتوى بتخطيطات متنوعة
+    // 2) شرائح المحتوى
     const totalSlides = d.slides.length + 1;
     d.slides.forEach((s, idx) => {
       const slide = pptx.addSlide();
@@ -436,23 +440,19 @@
 
           slide.addShape(pptx.ShapeType.roundRect, {
             x, y, w: cardW, h: cardH, rectRadius: 0.16,
-            fill: { color: cardBg },
-            line: { color: border, width: 1.2 },
+            fill: { color: cardBg }, line: { color: border, width: 1.2 },
           });
           const barW = 0.1;
           const barX = rtl ? x + cardW - barW : x;
           slide.addShape(pptx.ShapeType.rect, {
             x: barX, y: y + 0.16, w: barW, h: cardH - 0.32,
-            fill: { color: i % 2 === 0 ? primary : accentGold },
-            line: { type: 'none' },
+            fill: { color: i % 2 === 0 ? primary : accentGold }, line: { type: 'none' },
           });
-
           slide.addText(String(i + 1), {
             x: rtl ? x + cardW - 0.72 : x + 0.24, y: y + 0.2, w: 0.48, h: 0.42,
             fontSize: 13, bold: true, color: accentBlue, align: 'center', valign: 'middle',
             fill: { color: softBlue }, fontFace, rtlMode: false,
           });
-
           slide.addText(b, {
             x: rtl ? x + 0.22 : x + 0.82, y: y + 0.18, w: cardW - 1.04, h: cardH - 0.36,
             fontSize: count <= 3 ? 18 : 16, color: ink, align, valign: 'middle',
@@ -478,15 +478,12 @@
         }
         slide.addText(rtl ? 'خلاصة المحور' : 'Key Takeaway', {
           x: panelX + 0.3, y: slideImg ? 4.35 : 1.85, w: panelW - 0.6, h: 0.45,
-          fontSize: 16, bold: true, color: accentGold, align,
-          fontFace, rtlMode: rtl,
+          fontSize: 16, bold: true, color: accentGold, align, fontFace, rtlMode: rtl,
         });
         slide.addText(bullets[0], {
           x: panelX + 0.3, y: slideImg ? 4.82 : 2.55, w: panelW - 0.6, h: slideImg ? 1.65 : 3.6,
-          fontSize: 15.5, color: 'FFFFFF', align, valign: 'top',
-          fontFace, rtlMode: rtl,
+          fontSize: 15.5, color: 'FFFFFF', align, valign: 'top', fontFace, rtlMode: rtl,
         });
-
         slide.addShape(pptx.ShapeType.roundRect, {
           x: listX, y: 1.45, w: listW, h: 5.2, rectRadius: 0.18,
           fill: { color: cardBg }, line: { color: border, width: 1.2 },
@@ -498,8 +495,7 @@
           })),
           {
             x: listX + 0.4, y: 1.8, w: listW - 0.8, h: 4.5,
-            fontSize: 18.5, color: ink, align, valign: 'middle',
-            fontFace, rtlMode: rtl,
+            fontSize: 18.5, color: ink, align, valign: 'middle', fontFace, rtlMode: rtl,
           }
         );
       } else if (s.layout === 'highlight') {
@@ -523,7 +519,6 @@
           fontSize: 21, bold: true, color: primaryDark, align, valign: 'middle',
           fontFace, rtlMode: rtl,
         });
-
         if (rest.length) {
           slide.addShape(pptx.ShapeType.roundRect, {
             x: 0.65, y: 3.82, w: 12.03, h: 2.83, rectRadius: 0.18,
@@ -536,8 +531,7 @@
             })),
             {
               x: 1.05, y: 4.02, w: 11.23, h: 2.43,
-              fontSize: 18, color: ink, align, valign: 'middle',
-              fontFace, rtlMode: rtl,
+              fontSize: 18, color: ink, align, valign: 'middle', fontFace, rtlMode: rtl,
             }
           );
         }
@@ -553,8 +547,7 @@
           })),
           {
             x: 1.1, y: 1.85, w: 11.13, h: 4.4,
-            fontSize: 20, color: ink, align, valign: 'middle',
-            fontFace, rtlMode: rtl,
+            fontSize: 20, color: ink, align, valign: 'middle', fontFace, rtlMode: rtl,
           }
         );
       }
