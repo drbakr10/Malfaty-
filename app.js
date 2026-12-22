@@ -41,15 +41,85 @@
     }
   }
 
+  function applyThemeProgress(t) {
+    const clamped = Math.max(0, Math.min(1, t));
+    document.documentElement.style.setProperty('--theme-t', clamped.toFixed(4));
+    const isLight = clamped >= 0.5;
+    document.body.classList.toggle('light', isLight);
+    if (els.themeToggle) {
+      els.themeToggle.setAttribute('aria-checked', String(!isLight));
+      els.themeToggle.dataset.state = isLight ? 'light' : 'dark';
+    }
+  }
+
   function initTheme() {
+    const btn = els.themeToggle;
+    if (!btn) return;
+
     const saved = localStorage.getItem('malafaty_theme');
-    if (saved === 'light') document.body.classList.add('light');
-    els.themeToggle?.addEventListener('click', () => {
-      document.body.classList.toggle('light');
-      localStorage.setItem(
-        'malafaty_theme',
-        document.body.classList.contains('light') ? 'light' : 'dark'
-      );
+    let isLight = saved === 'light';
+    let currentT = isLight ? 1 : 0;
+
+    btn.classList.add('snapping');
+    applyThemeProgress(currentT);
+
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startT = currentT;
+    let suppressClick = false;
+
+    const commitTheme = (nextLight) => {
+      isLight = Boolean(nextLight);
+      currentT = isLight ? 1 : 0;
+      btn.classList.add('snapping');
+      document.documentElement.classList.remove('theme-scrubbing');
+      applyThemeProgress(currentT);
+      localStorage.setItem('malafaty_theme', isLight ? 'light' : 'dark');
+    };
+
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startT = currentT;
+      btn.classList.remove('snapping');
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    btn.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true;
+        document.documentElement.classList.add('theme-scrubbing');
+      }
+      if (!moved) return;
+      currentT = Math.max(0, Math.min(1, startT + dx / 34));
+      applyThemeProgress(currentT);
+    });
+
+    const finishDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try { if (e && e.pointerId != null) btn.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (moved) {
+        suppressClick = true;
+        commitTheme(currentT >= 0.5);
+        setTimeout(() => { suppressClick = false; }, 0);
+      } else {
+        commitTheme(!isLight);
+      }
+    };
+
+    btn.addEventListener('pointerup', finishDrag);
+    btn.addEventListener('pointercancel', finishDrag);
+
+    // Fallback for keyboard / accessibility activation
+    btn.addEventListener('click', (e) => {
+      if (suppressClick || e.detail > 0) return;
+      commitTheme(!isLight);
     });
   }
 

@@ -10,25 +10,18 @@
   <link rel="apple-touch-icon" href="./icon.png" />
   <style>
     :root {
-      --bg: #120d24;
-      --surface: #1d1638;
-      --surface-2: #271d4a;
-      --border: #3d2f6d;
-      --text: #f5f2ff;
-      --muted: #b7aadf;
+      --theme-t: 0;
+      --bg: color-mix(in srgb, #f7f4fe calc(var(--theme-t) * 100%), #120d24);
+      --surface: color-mix(in srgb, #ffffff calc(var(--theme-t) * 100%), #1d1638);
+      --surface-2: color-mix(in srgb, #f1ecfc calc(var(--theme-t) * 100%), #271d4a);
+      --border: color-mix(in srgb, #ddd4f5 calc(var(--theme-t) * 100%), #3d2f6d);
+      --text: color-mix(in srgb, #1e1633 calc(var(--theme-t) * 100%), #f5f2ff);
+      --muted: color-mix(in srgb, #5c4f7a calc(var(--theme-t) * 100%), #b7aadf);
       --primary: #5b3fd6;
       --primary-2: #7b5cff;
       --accent: #f5b82e;
       --danger: #ef4444;
       --ok: #10b981;
-    }
-    body.light {
-      --bg: #f7f4fe;
-      --surface: #ffffff;
-      --surface-2: #f1ecfc;
-      --border: #ddd4f5;
-      --text: #1e1633;
-      --muted: #5c4f7a;
     }
     * { box-sizing: border-box; }
     body {
@@ -66,6 +59,65 @@
     .brand h1 {
       margin: 0;
       font-size: 1.35rem;
+    }
+    .theme-switch {
+      position: relative;
+      width: 68px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .theme-switch:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .theme-switch-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 9px;
+      overflow: hidden;
+      border-radius: 999px;
+    }
+    .theme-icon {
+      font-size: 0.9rem;
+      line-height: 1;
+      z-index: 1;
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+    .theme-icon.moon { color: #f5d77f; }
+    .theme-icon.sun { color: #f59e0b; }
+    .theme-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-2), var(--accent));
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transform: translate3d(calc(var(--theme-t, 0) * 34px), 0, 0);
+      transition: transform 0.08s linear;
+      will-change: transform;
+    }
+    .theme-switch.snapping .theme-thumb {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.theme-scrubbing *,
+    html.theme-scrubbing *::before,
+    html.theme-scrubbing *::after {
+      transition: none !important;
     }
     .switch-btn {
       background: var(--surface);
@@ -173,7 +225,13 @@
         <img src="./icon.png" alt="ملفاتي" />
         <h1>ملفاتي</h1>
       </div>
-      <button id="themeToggle" class="switch-btn" type="button">تبديل المظهر</button>
+      <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-label="تبديل الوضع الليلي" aria-checked="true">
+        <span class="theme-switch-track">
+          <span class="theme-icon sun" aria-hidden="true">☀</span>
+          <span class="theme-icon moon" aria-hidden="true">☾</span>
+          <span class="theme-thumb" aria-hidden="true"></span>
+        </span>
+      </button>
     </div>
 
     <div class="card">
