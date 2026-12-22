@@ -1,5 +1,5 @@
 /* sw.js — Service Worker لملفاتي (PWA) */
-const CACHE_NAME = 'malafaty-v6';
+const CACHE_NAME = 'malafaty-v7';
 
 const CORE_ASSETS = [
   './',

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ملفاتي — Malafaty</title>
   <meta name="theme-color" content="#5B3FD6" />
-  <link rel="manifest" href="./manifest.json?v=6" />
+  <link rel="manifest" href="./manifest.json?v=7" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <style>
@@ -50,16 +50,16 @@
       min-height: 100dvh;
     }
     .container {
-      max-width: 780px;
+      max-width: 920px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 18px 16px 52px;
     }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       flex-wrap: wrap;
     }
     .brand {
@@ -82,19 +82,28 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
-    .lang-btn {
+    .pill-btn {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 7px 14px;
       cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
     }
-    .lang-btn:hover { border-color: var(--accent); }
-
+    .pill-btn:hover { border-color: var(--accent); }
+    .pill-btn.install-pill {
+      background: linear-gradient(135deg, rgba(91,63,214,0.22), rgba(245,184,46,0.18));
+      border-color: var(--accent);
+    }
     .theme-switch {
       position: relative;
       width: 68px;
@@ -125,12 +134,7 @@
       overflow: hidden;
       border-radius: 999px;
     }
-    .theme-icon {
-      font-size: 0.9rem;
-      line-height: 1;
-      z-index: 1;
-      pointer-events: none;
-    }
+    .theme-icon { font-size: 0.9rem; line-height: 1; z-index: 1; pointer-events: none; }
     .theme-icon.moon { color: #f5d77f; }
     .theme-icon.sun { color: #f59e0b; }
     .theme-thumb {
@@ -147,27 +151,8 @@
       will-change: transform;
       pointer-events: none;
     }
-    html.theme-scrubbing .theme-thumb {
-      transition: none !important;
-    }
+    html.theme-scrubbing .theme-thumb { transition: none !important; }
 
-    .install-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1.5px solid var(--accent);
-      border-radius: 12px;
-      padding: 11px 16px;
-      cursor: pointer;
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-family: inherit;
-      white-space: nowrap;
-      transition: transform 0.15s ease, background-color 0.2s ease;
-    }
-    .install-btn:hover {
-      background: var(--surface);
-      transform: translateY(-1px);
-    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -211,42 +196,95 @@
       font-weight: 400;
       direction: ltr;
     }
-    label {
-      display: block;
-      margin: 14px 0 6px;
-      font-weight: 600;
-    }
-    textarea, select {
+    label { display: block; margin: 14px 0 6px; font-weight: 600; }
+    textarea, select, input[type="text"] {
       width: 100%;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      font-size: 1rem;
+      padding: 11px 12px;
+      font-size: 0.98rem;
       font-family: inherit;
     }
-    textarea { min-height: 120px; resize: vertical; }
+    textarea { min-height: 110px; resize: vertical; }
+    .upload-box {
+      margin-top: 12px;
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .upload-meta { font-size: 0.88rem; color: var(--muted); }
+    .thumbs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .thumb-item {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-remove {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+    }
     .row {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
-      align-items: end;
       margin-top: 12px;
+    }
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .primary-btn, .secondary-btn, .download-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
     }
     .primary-btn {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
       color: #fff;
-      border: 0;
-      border-radius: 14px;
-      padding: 14px 20px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 16px;
     }
-    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .secondary-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .download-btn {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+    }
+    .primary-btn:disabled, .download-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .status {
       margin-top: 12px;
       padding: 12px 14px;
@@ -258,6 +296,95 @@
     }
     .status.error { border-color: var(--danger); color: #ef4444; }
     .status.ok { border-color: var(--ok); color: #10b981; }
+
+    /* Preview & Live Editor */
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .slide-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .slide-tab {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .slide-tab.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      background: var(--surface);
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .slide-canvas {
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      padding: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide-canvas.rtl { direction: rtl; text-align: right; }
+    .slide-canvas.ltr { direction: ltr; text-align: left; }
+    .slide-canvas h3 { margin: 0 0 6px; font-size: 1.25rem; }
+    .slide-canvas .sub { color: #cbd5e1; font-size: 0.88rem; margin-bottom: 10px; }
+    .slide-canvas ul { margin: 0; padding-inline-start: 20px; font-size: 0.92rem; line-height: 1.55; }
+    .slide-canvas .slide-img {
+      max-height: 92px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.2);
+      margin-top: 8px;
+    }
+    .editor-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .editor-panel label:first-child { margin-top: 0; }
+    .editor-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .small-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .small-btn:hover { border-color: var(--accent); }
+    .small-btn.danger { border-color: var(--danger); color: #fca5a5; }
     .footer-credit {
       margin-top: 24px;
       text-align: center;
@@ -265,10 +392,8 @@
       font-size: 0.88rem;
       direction: ltr;
     }
-    @media (max-width: 600px) {
-      .kind-grid { grid-template-columns: 1fr; }
-      .row { grid-template-columns: 1fr; }
-      .install-btn { width: 100%; }
+    @media (max-width: 760px) {
+      .kind-grid, .row, .preview-grid, .actions-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -280,7 +405,8 @@
         <h1 id="appTitle">ملفاتي</h1>
       </div>
       <div class="topbar-controls">
-        <button id="langToggle" class="lang-btn" type="button" aria-label="Switch language">EN</button>
+        <button id="installBtn" class="pill-btn install-pill" type="button">⬇ تثبيت</button>
+        <button id="langToggle" class="pill-btn" type="button" aria-label="Switch language">EN</button>
         <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-label="تبديل الوضع الليلي" aria-checked="true">
           <span class="theme-switch-track">
             <span class="theme-icon sun" aria-hidden="true">☀</span>
@@ -311,6 +437,21 @@
       <label id="promptLabel" for="promptInput">الوصف أو الموضوع</label>
       <textarea id="promptInput" placeholder="اكتب موضوع العرض التقديمي..."></textarea>
 
+      <label id="sourceDataLabel" for="sourceDataInput">بيانات / نصوص جاهزة لتنظيمها (اختياري)</label>
+      <textarea id="sourceDataInput" style="min-height:82px" placeholder="الصق نقاط، جدول، أو بيانات خام ليقوم الموقع بتنظيمها داخل الشرائح..."></textarea>
+
+      <div class="upload-box">
+        <div>
+          <strong id="uploadTitle">صور لإضافتها في العرض</strong>
+          <div id="uploadHint" class="upload-meta">يمكنك رفع صور وسيتم توزيعها تلقائياً على الشرائح مع إمكانية تغييرها في المعاينة.</div>
+        </div>
+        <label class="small-btn" style="margin:0" for="imageFilesInput">
+          <span id="uploadBtnText">اختر صور</span>
+          <input id="imageFilesInput" type="file" accept="image/*" multiple hidden />
+        </label>
+      </div>
+      <div id="thumbsContainer" class="thumbs"></div>
+
       <div class="row">
         <div>
           <label id="dirLabel" for="directionSelect">اتجاه الملف</label>
@@ -319,30 +460,71 @@
             <option id="optLtr" value="ltr">من اليسار لليمين (LTR)</option>
           </select>
         </div>
-        <button id="installBtn" class="install-btn" type="button">تثبيت التطبيق</button>
+        <div>
+          <label id="slidesCountLabel" for="slidesCountSelect">عدد الشرائح المقترح</label>
+          <select id="slidesCountSelect">
+            <option value="5" selected>5 شرائح</option>
+            <option value="7">7 شرائح</option>
+            <option value="10">10 شرائح</option>
+          </select>
+        </div>
       </div>
 
-      <button id="generateBtn" class="primary-btn" type="button">توليد وتحميل الملف</button>
+      <div class="actions-row">
+        <button id="generateBtn" class="primary-btn" type="button">توليد ومعاينة النتيجة</button>
+        <button id="organizeLocalBtn" class="secondary-btn" type="button">تنظيم البيانات والصور محلياً</button>
+      </div>
       <div id="statusBox" class="status" hidden></div>
+    </div>
+
+    <div id="previewCard" class="card" hidden>
+      <div class="preview-header">
+        <div>
+          <strong id="previewTitle">معاينة وتعديل العرض قبل التحميل</strong>
+          <div id="previewSubtitle" class="upload-meta">عدّل أي شريحة مباشرة ثم اضغط تحميل الملف النهائي.</div>
+        </div>
+        <button id="downloadFinalBtn" class="download-btn" type="button">تحميل الملف النهائي</button>
+      </div>
+
+      <div id="slideTabs" class="slide-tabs"></div>
+
+      <div class="preview-grid">
+        <div id="slideCanvas" class="slide-canvas ltr"></div>
+        <div class="editor-panel">
+          <label for="editSlideTitle">عنوان الشريحة</label>
+          <input id="editSlideTitle" type="text" />
+
+          <label for="editSlideBullets">النقاط (كل سطر نقطة)</label>
+          <textarea id="editSlideBullets" style="min-height:125px"></textarea>
+
+          <label for="editSlideNotes">ملاحظات المتحدث</label>
+          <textarea id="editSlideNotes" style="min-height:66px"></textarea>
+
+          <div class="editor-actions">
+            <button id="assignUploadedImgBtn" class="small-btn" type="button">ربط آخر صورة مرفوعة</button>
+            <button id="clearSlideImgBtn" class="small-btn" type="button">إزالة الصورة</button>
+            <button id="addSlideBtn" class="small-btn" type="button">+ شريحة جديدة</button>
+            <button id="deleteSlideBtn" class="small-btn danger" type="button">حذف الشريحة</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <footer id="footerCredit" class="footer-credit">Created by Abu Bakr El-Shaar</footer>
   </div>
 
-  <!-- مكتبات التوليد -->
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-  <!-- كود التطبيق -->
-  <script src="./generators.js?v=6"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./generators.js?v=7"></script>
+  <script src="./app.js?v=7"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=6', { scope: './' }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=7', { scope: './' }).catch(() => {});
       });
     }
   </script>
