@@ -5,23 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ملفاتي — Malafaty</title>
   <meta name="theme-color" content="#5B3FD6" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=5" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <style>
     :root {
       --theme-t: 0;
-      --bg: color-mix(in srgb, #f7f4fe calc(var(--theme-t) * 100%), #120d24);
-      --surface: color-mix(in srgb, #ffffff calc(var(--theme-t) * 100%), #1d1638);
-      --surface-2: color-mix(in srgb, #f1ecfc calc(var(--theme-t) * 100%), #271d4a);
-      --border: color-mix(in srgb, #ddd4f5 calc(var(--theme-t) * 100%), #3d2f6d);
-      --text: color-mix(in srgb, #1e1633 calc(var(--theme-t) * 100%), #f5f2ff);
-      --muted: color-mix(in srgb, #5c4f7a calc(var(--theme-t) * 100%), #b7aadf);
+      --bg: #120d24;
+      --surface: #1d1638;
+      --surface-2: #271d4a;
+      --border: #3d2f6d;
+      --text: #f5f2ff;
+      --muted: #b7aadf;
       --primary: #5b3fd6;
       --primary-2: #7b5cff;
       --accent: #f5b82e;
       --danger: #ef4444;
       --ok: #10b981;
+    }
+    @supports (background: color-mix(in srgb, red 50%, blue)) {
+      :root {
+        --bg: color-mix(in srgb, #f7f4fe calc(var(--theme-t) * 100%), #120d24);
+        --surface: color-mix(in srgb, #ffffff calc(var(--theme-t) * 100%), #1d1638);
+        --surface-2: color-mix(in srgb, #f1ecfc calc(var(--theme-t) * 100%), #271d4a);
+        --border: color-mix(in srgb, #ddd4f5 calc(var(--theme-t) * 100%), #3d2f6d);
+        --text: color-mix(in srgb, #1e1633 calc(var(--theme-t) * 100%), #f5f2ff);
+        --muted: color-mix(in srgb, #5c4f7a calc(var(--theme-t) * 100%), #b7aadf);
+      }
+    }
+    html.light-fallback {
+      --bg: #f7f4fe;
+      --surface: #ffffff;
+      --surface-2: #f1ecfc;
+      --border: #ddd4f5;
+      --text: #1e1633;
+      --muted: #5c4f7a;
     }
     * { box-sizing: border-box; }
     body {
@@ -30,7 +48,6 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
-      transition: background-color 0.35s ease, color 0.35s ease;
     }
     .container {
       max-width: 780px;
@@ -43,6 +60,7 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 24px;
+      flex-wrap: wrap;
     }
     .brand {
       display: flex;
@@ -60,6 +78,23 @@
       margin: 0;
       font-size: 1.35rem;
     }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+
     .theme-switch {
       position: relative;
       width: 68px;
@@ -73,7 +108,7 @@
       align-items: center;
       touch-action: none;
       -webkit-tap-highlight-color: transparent;
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      direction: ltr;
     }
     .theme-switch:focus-visible {
       outline: 2px solid var(--accent);
@@ -94,7 +129,7 @@
       font-size: 0.9rem;
       line-height: 1;
       z-index: 1;
-      transition: opacity 0.25s ease, transform 0.35s ease;
+      pointer-events: none;
     }
     .theme-icon.moon { color: #f5d77f; }
     .theme-icon.sun { color: #f59e0b; }
@@ -108,31 +143,30 @@
       background: linear-gradient(135deg, var(--primary-2), var(--accent));
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
       transform: translate3d(calc(var(--theme-t, 0) * 34px), 0, 0);
-      transition: transform 0.08s linear;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
+      pointer-events: none;
     }
-    .theme-switch.snapping .theme-thumb {
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    html.theme-scrubbing *,
-    html.theme-scrubbing *::before,
-    html.theme-scrubbing *::after {
+    html.theme-scrubbing .theme-thumb {
       transition: none !important;
     }
+
     .switch-btn {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 14px;
+      border-radius: 12px;
+      padding: 11px 16px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 600;
     }
+    .switch-btn:hover { border-color: var(--accent); }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 18px;
+      padding: 20px;
       margin-bottom: 16px;
     }
     .kind-grid {
@@ -150,17 +184,26 @@
       cursor: pointer;
       text-align: center;
       font-weight: 600;
+      font-family: inherit;
+      font-size: 0.96rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
-    .kind-btn.active {
+    .kind-btn:hover { border-color: var(--primary-2); }
+    .kind-btn[data-active="true"],
+    .kind-btn.active,
+    .kind-btn[aria-selected="true"] {
       border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+      background: var(--surface);
     }
+    .kind-btn * { pointer-events: none; }
     .kind-btn span {
       display: block;
       font-size: 0.82rem;
       color: var(--muted);
       margin-top: 4px;
       font-weight: 400;
+      direction: ltr;
     }
     label {
       display: block;
@@ -197,10 +240,7 @@
       width: 100%;
       margin-top: 16px;
     }
-    .primary-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .status {
       margin-top: 12px;
       padding: 12px 14px;
@@ -210,8 +250,8 @@
       font-size: 0.94rem;
       white-space: pre-wrap;
     }
-    .status.error { border-color: var(--danger); color: #fecaca; }
-    .status.ok { border-color: var(--ok); color: #a7f3d0; }
+    .status.error { border-color: var(--danger); color: #ef4444; }
+    .status.ok { border-color: var(--ok); color: #10b981; }
     @media (max-width: 600px) {
       .kind-grid { grid-template-columns: 1fr; }
       .row { grid-template-columns: 1fr; }
@@ -223,37 +263,49 @@
     <div class="topbar">
       <div class="brand">
         <img src="./icon.png" alt="ملفاتي" />
-        <h1>ملفاتي</h1>
+        <h1 id="appTitle">ملفاتي</h1>
       </div>
-      <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-label="تبديل الوضع الليلي" aria-checked="true">
-        <span class="theme-switch-track">
-          <span class="theme-icon sun" aria-hidden="true">☀</span>
-          <span class="theme-icon moon" aria-hidden="true">☾</span>
-          <span class="theme-thumb" aria-hidden="true"></span>
-        </span>
-      </button>
+      <div class="topbar-controls">
+        <button id="langToggle" class="lang-btn" type="button" aria-label="Switch language">EN</button>
+        <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-label="تبديل الوضع الليلي" aria-checked="true">
+          <span class="theme-switch-track">
+            <span class="theme-icon sun" aria-hidden="true">☀</span>
+            <span class="theme-icon moon" aria-hidden="true">☾</span>
+            <span class="theme-thumb" aria-hidden="true"></span>
+          </span>
+        </button>
+      </div>
     </div>
 
     <div class="card">
-      <div>ماذا تريد أن تُنشئ؟</div>
+      <div id="whatToCreate">ماذا تريد أن تُنشئ؟</div>
       <div class="kind-grid" role="tablist">
-        <button class="kind-btn active" data-kind="pptx" type="button">عرض تقديمي<span>.pptx</span></button>
-        <button class="kind-btn" data-kind="docx" type="button">مستند<span>.docx</span></button>
-        <button class="kind-btn" data-kind="xlsx" type="button">جدول بيانات<span>.xlsx</span></button>
+        <button class="kind-btn active" data-kind="pptx" data-active="true" type="button" role="tab" aria-selected="true">
+          <strong id="labelPptx">عرض تقديمي</strong>
+          <span>.pptx</span>
+        </button>
+        <button class="kind-btn" data-kind="docx" data-active="false" type="button" role="tab" aria-selected="false">
+          <strong id="labelDocx">مستند</strong>
+          <span>.docx</span>
+        </button>
+        <button class="kind-btn" data-kind="xlsx" data-active="false" type="button" role="tab" aria-selected="false">
+          <strong id="labelXlsx">جدول بيانات</strong>
+          <span>.xlsx</span>
+        </button>
       </div>
 
-      <label for="promptInput">الوصف أو الموضوع</label>
-      <textarea id="promptInput" placeholder="اكتب موضوع العرض أو المستند أو الجدول..."></textarea>
+      <label id="promptLabel" for="promptInput">الوصف أو الموضوع</label>
+      <textarea id="promptInput" placeholder="اكتب موضوع العرض التقديمي..."></textarea>
 
       <div class="row">
         <div>
-          <label for="directionSelect">الاتجاه</label>
+          <label id="dirLabel" for="directionSelect">اتجاه الملف</label>
           <select id="directionSelect">
-            <option value="rtl" selected>من اليمين لليسار (RTL)</option>
-            <option value="ltr">من اليسار لليمين (LTR)</option>
+            <option id="optRtl" value="rtl" selected>من اليمين لليسار (RTL)</option>
+            <option id="optLtr" value="ltr">من اليسار لليمين (LTR)</option>
           </select>
         </div>
-        <button id="installBtn" class="switch-btn" type="button" hidden>تثبيت التطبيق</button>
+        <button id="installBtn" class="switch-btn" type="button">تثبيت التطبيق</button>
       </div>
 
       <button id="generateBtn" class="primary-btn" type="button">توليد وتحميل الملف</button>
@@ -261,18 +313,20 @@
     </div>
   </div>
 
+  <!-- مكتبات التوليد -->
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-  <script src="./generators.js"></script>
-  <script src="./app.js"></script>
+  <!-- كود التطبيق -->
+  <script src="./generators.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=5', { scope: './' }).catch(() => {});
       });
     }
   </script>
